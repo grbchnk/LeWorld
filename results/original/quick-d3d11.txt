@@ -1,0 +1,10 @@
+Map 3072 x 3072 studs generated in 2415.3 ms
+D3D11   NVIDIA GeForce 940MX   AA 4x
+seed=742 1920x1080 gpu_studs=1 warm cache, 6 frames each | before=editable archive
+open before | pages 2426 | tris 590642 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 0 | frustum 6790 | closed 0 | CPU ms 1.3882 | visibility setup ms 0.00015 | GPU ms 8.59002
+open after | pages 1360 | tris 535620 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 1066 | frustum 6790 | closed 0 | CPU ms 1.21805 | visibility setup ms 0.120517 | GPU ms 7.8692
+excavated before | pages 4036 | tris 1076700 | edited 67315 / 67315 | L0..4 67315 0 0 0 0 | occluded 0 | frustum 5180 | closed 0 | CPU ms 1.09715 | visibility setup ms 0.000116667 | GPU ms 11.3114
+excavated after | pages 4036 | tris 289040 | edited 5656 / 67315 | L0..4 0 0 0 5656 0 | occluded 0 | frustum 5180 | closed 0 | CPU ms 1.06388 | visibility setup ms 0.00748333 | GPU ms 6.75201
+closed before | pages 2456 | tris 546710 | edited 813 / 813 | L0..4 813 0 0 0 0 | occluded 0 | frustum 6760 | closed 0 | CPU ms 1.29592 | visibility setup ms 0.000116667 | GPU ms 4.8385
+closed after | pages 2 | tris 18110 | edited 405 / 405 | L0..4 405 0 0 0 0 | occluded 3282 | frustum 5932 | closed 1 | CPU ms 0.143583 | visibility setup ms 0.00623333 | GPU ms 3.11907
+Profiles, selection freeze and opening the ceiling OK

@@ -1,0 +1,15 @@
+/build/
+/out/
+/work/
+/release/
+/cmake-build*/
+/.vs/
+/LeWorld*.png
+/LeWorld.log
+/compile.log
+/LeWorld*.zip
+/LeWorld.png
+
+/LeWorld-*.lw2
+/LeWorld-*.lw2.tmp
+/LeWorld-*.lwe

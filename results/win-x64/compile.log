@@ -1,0 +1,26 @@
+biomes.cpp
+construction.cpp
+edit.cpp
+generator.cpp
+loads.cpp
+lod_tests.cpp
+main.cpp
+mass.cpp
+mesh.cpp
+physics.cpp
+physics_check.cpp
+render.cpp
+rigid.cpp
+scene.cpp
+stress.cpp
+tests.cpp
+trees.cpp
+visibility.cpp
+volume_lod.cpp
+volume_tests.cpp
+world.cpp
+   Создается библиотека build\LeWorld.lib и объект build\LeWorld.exp
+main.cpp
+physics.cpp
+physics_check.cpp
+   Создается библиотека build\LeWorld.lib и объект build\LeWorld.exp

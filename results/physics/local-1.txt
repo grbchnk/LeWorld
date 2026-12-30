@@ -1,0 +1,40 @@
+LeWorld Entasis 1.0.0 seed=742 dt=1/240 workers=1
+sweep=local
+PASS masses=69 clutch=2.50N compression shear bend twist energy tile parallel_supports cycle
+nodes=64 cached_chain n=100 us avg=2.23891 p50=2.23300 p95=2.26400 max=2.43400
+nodes=512 cached_chain n=100 us avg=17.94234 p50=17.29700 p95=17.36600 max=46.82100
+nodes=2048 cached_chain n=100 us avg=83.54782 p50=77.13700 p95=129.78700 max=169.92800
+nodes=8192 cached_chain n=100 us avg=402.36078 p50=360.12500 p95=500.00700 max=2145.99000
+nodes=24576 cached_chain n=100 us avg=1210.51666 p50=1145.21500 p95=1508.74500 max=2882.91700
+PASS tiny mass_g=0.20000 g=9.80665 peak_mm=11.12988 slept_by_step=188 idle_100000_us=426.43600 idle_solves=0 idle_steps=0
+PASS wake_after_support_cut
+PASS cross_page_bridge cut_us=91.66900 failed=1 emitted=8 bodies=2
+PASS moving_spin cut=1 parts=2
+partial_tree supports=2 cut=1 weight_failures=1 cut_us=433.10600 camera=102.89426,68.67072,-58.69563
+trace tick=15 largest=79 tilt_deg=7.33636 y=67.61794 bodies=2 impacts=0
+trace tick=30 largest=79 tilt_deg=16.38566 y=67.03188 bodies=2 impacts=0
+trace tick=45 largest=79 tilt_deg=29.45437 y=65.47968 bodies=2 impacts=0
+trace tick=60 largest=76 tilt_deg=47.80313 y=62.55349 bodies=3 impacts=2
+trace tick=75 largest=76 tilt_deg=67.69337 y=59.78838 bodies=3 impacts=3
+trace tick=90 largest=76 tilt_deg=69.65395 y=57.52509 bodies=3 impacts=3
+trace tick=105 largest=62 tilt_deg=43.96524 y=56.73855 bodies=4 impacts=3
+trace tick=120 largest=62 tilt_deg=35.80867 y=56.20698 bodies=4 impacts=3
+trace tick=135 largest=62 tilt_deg=35.78292 y=56.16684 bodies=4 impacts=3
+trace tick=150 largest=62 tilt_deg=35.57867 y=56.16275 bodies=4 impacts=3
+trace tick=165 largest=62 tilt_deg=35.61112 y=56.16424 bodies=4 impacts=3
+PASS partial_tree peak_deg=73.68874 bodies=4 parts=80 active=0 steps=178
+tree_site=8765 tick_count=513 cumulative_parts=72 before_bodies=2 after=8 active=0 statics=4224 hits=41 breaks_weight=0 impact=14 pressure=6 checks=73 spin=0
+tree_site=8893 tick_count=476 cumulative_parts=274 before_bodies=10 after=15 active=0 statics=4996 hits=44 breaks_weight=3 impact=14 pressure=29 checks=128 spin=0
+tree_site=9021 tick_count=464 cumulative_parts=340 before_bodies=17 after=32 active=0 statics=8572 hits=106 breaks_weight=3 impact=32 pressure=57 checks=449 spin=0
+tree_site=9147 tick_count=399 cumulative_parts=582 before_bodies=34 after=40 active=0 statics=9727 hits=112 breaks_weight=6 impact=38 pressure=98 checks=559 spin=0
+tree_site=8890 tick_count=201 cumulative_parts=654 before_bodies=42 after=44 active=0 statics=10312 hits=118 breaks_weight=6 impact=41 pressure=102 checks=588 spin=0
+detach_tree n=5 us avg=236.85040 p50=196.16700 p95=395.60900 max=395.60900
+volume_rebuild n=5 us avg=831.63120 p50=831.02800 p95=1087.62700 max=1087.62700
+active_tick n=2053 us avg=500.22412 p50=359.66400 p95=1253.80800 max=21391.55900
+four_ticks_and_draw_list n=515 us avg=2011.61093 p50=1530.53800 p95=5124.21800 max=45246.30700
+PASS rebase=320 retained=654
+brush=128 detach_us=579.88800
+burst_active_end=1 contacts=122623
+burst_frames n=420 us avg=374.26625 p50=100.53200 p95=1335.46200 max=9450.30900
+PASS overflow=1 detached=1 cut_us=1480.38100
+PHYSICS_OK

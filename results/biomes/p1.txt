@@ -1,0 +1,16 @@
+LeWorld x64 | seed 742 | startup
+Window 2560 x 2560 studs generated in 1503.3 ms
+LeWorld Entasis 1.0.0 seed=742 dt=1/240 workers=1
+sweep=local
+PASS masses=79 clutch=2.50N compression shear bend twist energy tile parallel_supports cycle
+nodes=64 cached_chain n=100 us avg=4.76700 p50=4.70000 p95=4.90000 max=7.20000
+nodes=512 cached_chain n=100 us avg=40.56300 p50=36.40000 p95=55.70000 max=57.40000
+nodes=2048 cached_chain n=100 us avg=168.50400 p50=151.70000 p95=242.90000 max=379.50000
+nodes=8192 cached_chain n=100 us avg=837.90700 p50=651.50000 p95=1260.50000 max=3023.40000
+nodes=24576 cached_chain n=100 us avg=2268.53500 p50=2142.30000 p95=2912.30000 max=3218.80000
+PASS removal partial_cover cross_page air_gap single_layer loose_pick nudge successive_lift stale_id
+PASS tiny mass_g=0.20000 g=9.80665 peak_mm=5.87083 slept_by_step=52 idle_100000_us=1137.10000 idle_solves=0 idle_steps=0
+PASS wake_after_support_cut
+PASS cross_page_bridge cut_us=670.10000 failed=1 emitted=8 bodies=2
+PASS moving_spin cut=1 parts=2
+ERROR: demo crown obstructed

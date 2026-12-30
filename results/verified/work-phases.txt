@@ -1,0 +1,7 @@
+sample 87.88 lighting 23.39 copy 0.03 bake 264.43 trees 35.24 mips 6.13  caves 2518
+sample 12.75 lighting 2.42 copy 3.76 bake 43.08 trees 2.19 mips 12.17  caves 2510
+sample 13.06 lighting 2.46 copy 4.13 bake 52.45 trees 1.64 mips 5.91  caves 2494
+sample 22.45 lighting 3.59 copy 2.96 bake 72.23 trees 2.39 mips 6.81  caves 2518
+sample 11.85 lighting 2.08 copy 3.36 bake 40.57 trees 1.24 mips 5.93  caves 2775
+sample 12.49 lighting 2.22 copy 2.74 bake 39.21 trees 1.25 mips 7.30  caves 2643
+sample 20.49 lighting 3.40 copy 4.99 bake 63.05 trees 5.36 mips 8.03  caves 2518

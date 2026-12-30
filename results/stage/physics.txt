@@ -1,0 +1,60 @@
+LeWorld x64 | seed 742 | startup
+Window 2560 x 2560 studs generated in 1935.7 ms
+LeWorld Entasis 1.0.0 seed=742 dt=1/240 workers=1
+sweep=local
+PASS masses=69 clutch=2.50N compression shear bend twist energy tile parallel_supports cycle
+nodes=64 cached_chain n=100 us avg=6.13700 p50=6.10000 p95=6.20000 max=8.40000
+nodes=512 cached_chain n=100 us avg=46.04300 p50=44.70000 p95=50.40000 max=71.40000
+nodes=2048 cached_chain n=100 us avg=208.29100 p50=186.90000 p95=306.40000 max=719.80000
+nodes=8192 cached_chain n=100 us avg=1035.29600 p50=806.30000 p95=1812.60000 max=5152.00000
+nodes=24576 cached_chain n=100 us avg=6947.41200 p50=6281.50000 p95=12215.00000 max=20082.00000
+PASS removal partial_cover cross_page air_gap single_layer loose_pick nudge successive_lift stale_id
+PASS tiny mass_g=0.20000 g=9.80665 peak_mm=5.87083 slept_by_step=52 idle_100000_us=4048.30000 idle_solves=0 idle_steps=0
+PASS wake_after_support_cut
+PASS cross_page_bridge cut_us=942.40000 failed=1 emitted=8 bodies=2
+PASS moving_spin cut=1 parts=2
+partial_tree supports=2 cut=1 weight_failures=1 cut_us=1349.50000 crown_camera=109.00000,79.46224,-39.55301
+trace tick=15 largest=79 tilt_deg=7.33791 y=67.61792 bodies=2 impacts=0
+trace tick=30 largest=79 tilt_deg=16.39672 y=67.03197 bodies=2 impacts=0
+trace tick=45 largest=79 tilt_deg=29.53304 y=65.47018 bodies=2 impacts=0
+trace tick=60 largest=79 tilt_deg=48.61605 y=62.16676 bodies=3 impacts=2
+trace tick=75 largest=79 tilt_deg=63.45787 y=59.45746 bodies=4 impacts=5
+trace tick=90 largest=79 tilt_deg=55.67128 y=57.31168 bodies=5 impacts=6
+trace tick=105 largest=79 tilt_deg=31.16527 y=55.06307 bodies=5 impacts=7
+trace tick=120 largest=79 tilt_deg=43.10822 y=61.67997 bodies=8 impacts=9
+trace tick=135 largest=79 tilt_deg=41.84320 y=61.64393 bodies=8 impacts=9
+trace tick=150 largest=79 tilt_deg=41.82391 y=61.64317 bodies=8 impacts=9
+trace tick=165 largest=79 tilt_deg=42.18679 y=61.64153 bodies=8 impacts=9
+trace tick=180 largest=79 tilt_deg=42.90072 y=61.63233 bodies=8 impacts=9
+trace tick=195 largest=69 tilt_deg=20.78105 y=54.76855 bodies=9 impacts=9
+trace tick=210 largest=69 tilt_deg=21.48016 y=54.73769 bodies=9 impacts=9
+trace tick=225 largest=69 tilt_deg=21.40660 y=54.73512 bodies=9 impacts=9
+trace tick=240 largest=69 tilt_deg=21.12292 y=54.72713 bodies=9 impacts=9
+trace tick=255 largest=69 tilt_deg=21.12126 y=54.72698 bodies=9 impacts=9
+trace tick=270 largest=69 tilt_deg=21.12635 y=54.72692 bodies=9 impacts=9
+trace tick=285 largest=69 tilt_deg=21.12635 y=54.72692 bodies=9 impacts=9
+surface checks=5 chips=4
+PASS partial_tree peak_deg=63.45787 bodies=9 parts=163 active=0 steps=288
+tree_site=8765 tick_count=298 cumulative_parts=76 before_bodies=2 after=9 active=0 statics=1797 hits=18 breaks_weight=0 impact=5 pressure=3 checks=50 spin=1
+tree_site=8893 tick_count=519 cumulative_parts=359 before_bodies=11 after=47 active=0 statics=5353 hits=99 breaks_weight=4 impact=38 pressure=36 checks=282 spin=1
+tree_site=8890 tick_count=215 cumulative_parts=436 before_bodies=49 after=57 active=0 statics=5956 hits=108 breaks_weight=4 impact=43 pressure=39 checks=310 spin=1
+tree_site=8762 tick_count=358 cumulative_parts=646 before_bodies=59 after=67 active=0 statics=6975 hits=118 breaks_weight=15 impact=45 pressure=64 checks=394 spin=1
+tree_site=8760 tick_count=309 cumulative_parts=761 before_bodies=69 after=80 active=0 statics=8505 hits=130 breaks_weight=15 impact=54 pressure=75 checks=423 spin=1
+detach_tree n=5 us avg=763.28000 p50=754.10000 p95=955.20000 max=955.20000
+volume_rebuild n=5 us avg=1697.42000 p50=1280.10000 p95=2799.60000 max=2799.60000
+active_tick n=1699 us avg=1251.54679 p50=942.30000 p95=3278.40000 max=10952.70000
+four_ticks_and_draw_list n=427 us avg=5083.46159 p50=4120.80000 p95=13121.90000 max=22772.00000
+PASS rebase=320 retained=761
+brush=128 detach_us=1086.70000
+burst_parts=135 impacts=10216 emitted=135
+burst_ground=6 platform=1
+burst_active_end=0 contacts=10216
+burst_frames n=145 us avg=2796.16138 p50=1774.40000 p95=10457.90000 max=20718.80000
+PASS overflow=1 detached=1 cut_us=6489.20000
+PASS pacing ticks=38 debt=0
+motor eye=0.49126 feet=280.00009 pushed_to=1.57779
+debris support feet=281.10782 grounded=1
+PASS player_push carry release weight jump
+PASS connected lift carry regrab covered support removal stale hit volume brush
+PASS carry across origin shift
+PHYSICS_OK

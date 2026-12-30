@@ -1,0 +1,8 @@
+Intermediate version with face culling, before the LOD fix.
+96 scene updates facing away (CPU only). Compare LOD counts, not frame timings.
+D3D11   NVIDIA GeForce 940MX   AA 4x
+1920x1080 seed 742
+clean turn 180 CPU 11.36 GPU 7.84 first tris 523140 boxes 0 L0 0 pending 0 settled boxes 0 L0 0 same LOD 1
+removed 1832350 parts, rebuild CPU ms 305.806
+removed 1128896 parts, rebuild CPU ms 252.285
+128-aerial turn 180 CPU 20.88 GPU 17.18 first tris 1795078 boxes 501377 L0 500077 pending 2237 settled boxes 83427 L0 0 same LOD 0

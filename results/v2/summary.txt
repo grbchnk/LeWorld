@@ -1,0 +1,47 @@
+base = original, work = optimized v1, v2 = optimized v2. Medians unless specified.
+State checks agree across 7 windows x 3 runs x 3 versions
+init_ms 524.066 399.0024 372.7087 vs v1 -6.6%
+axial_ms 109.6835 73.9003 71.6008 vs v1 -3.1%
+diagonal_ms 153.1367 101.4352 93.6565 vs v1 -7.7%
+moving_ms 1.0029 0.8247 0.8289 vs v1 +0.5%
+view1 86208 103124 97176 vs v1 -5.8%
+view3 96030 116755 108418 vs v1 -7.1%
+view10 72832 90848 84116 vs v1 -7.4%
+view4 94960 132756 122308 vs v1 -7.9%
+excavated 30032 69304 64348 vs v1 -7.2%
+single 6 runs
+seconds 5.8251 3.1444 2.7917 vs v1 -11.2%
+slowed_ticks 258.5 91 60.5 vs v1 -33.5%
+stopped_ticks 98.5 2.5 1 vs v1 -60.0%
+episodes 10 1 0.5 vs v1 -50.0%
+late_ticks 33 4 6.5 vs v1 +62.5%
+base times 5.7334 5.9334 5.7668 5.8501 5.8001 5.8667
+base stopped per run 93 105 95 100 97 101 episodes total 60 stopped ticks total 591
+work times 3.1183 3.0834 3.3167 3.3539 3.1706 3.0334
+work stopped per run 0 1 4 5 0 5 episodes total 5 stopped ticks total 15
+v2 times 2.8667 2.7167 2.7001 2.8668 2.6334 2.9667
+v2 stopped per run 3 0 2 0 0 4 episodes total 3 stopped ticks total 9
+dual 3 runs
+seconds 3.8334 2.3834 2.2834 vs v1 -4.2%
+slowed_ticks 139 15 7 vs v1 -53.3%
+stopped_ticks 4 0 0 vs v1 n/a
+episodes 1 0 0 vs v1 n/a
+late_ticks 3 2 2 vs v1 +0.0%
+base times 3.8834 3.7834 3.8334
+base stopped per run 6 1 4 episodes total 3 stopped ticks total 11
+work times 2.4685 2.3334 2.3834
+work stopped per run 0 0 0 episodes total 0 stopped ticks total 0
+v2 times 2.2834 2.2501 2.4001
+v2 stopped per run 0 0 0 episodes total 0 stopped ticks total 0
+all 3 runs
+seconds 2.8334 2.2334 2.2334 vs v1 +0.0%
+slowed_ticks 70 3 0 vs v1 -100.0%
+stopped_ticks 0 0 0 vs v1 n/a
+episodes 0 0 0 vs v1 n/a
+late_ticks 2 0 0 vs v1 n/a
+base times 2.8668 2.8334 2.8168
+base stopped per run 0 0 0 episodes total 0 stopped ticks total 0
+work times 2.2334 2.2334 2.2834
+work stopped per run 0 0 0 episodes total 0 stopped ticks total 0
+v2 times 2.2334 2.2334 2.2334
+v2 stopped per run 0 0 0 episodes total 0 stopped ticks total 0

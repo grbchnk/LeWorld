@@ -1,0 +1,26 @@
+original five runs, 60 Hz input, times in ms
+        frames      p50      p95      p99     peak   thread       >6   >16.67    total    queue    ticks
+    1   515.000    1.506    4.800    5.583    7.602    7.604    5.000    0.000  967.954    0.000    4.000
+    2   515.000    1.580    4.502    5.436    7.255    7.256    4.000    0.000  973.473    0.000    4.000
+    3   515.000    1.582    4.843    7.387   20.505   16.775    9.000    1.000 1030.087    0.000    4.000
+    4   515.000    1.462    4.540    6.645   11.566   10.981    7.000    0.000  946.460    0.000    4.000
+    5   515.000    1.682    5.434    8.976   39.265   29.131   15.000    3.000 1150.448    0.000    4.000
+  med   515.000    1.580    4.800    6.645   11.566   10.981    7.000    0.000  973.473    0.000    4.000
+  max   515.000    1.682    5.434    8.976   39.265   29.131   15.000    3.000 1150.448    0.000    4.000
+Total counts >6, >16.67 ms: 40 4
+paced five runs, 60 Hz input, times in ms
+        frames      p50      p95      p99     peak   thread       >6   >16.67    total    queue    ticks
+    1   516.000    1.657    4.591    5.242   13.979   10.617    2.000    0.000 1026.431    7.000    7.000
+    2   515.000    1.588    4.816    5.583    9.834    9.835    4.000    0.000 1033.225    6.000    7.000
+    3   515.000    1.581    4.830    5.431   28.552   25.327    3.000    2.000 1082.762    5.000    7.000
+    4   515.000    1.485    4.472    5.018    5.491    5.492    0.000    0.000  914.281    4.000    5.000
+    5   515.000    1.534    4.852    5.321    5.973    5.973    0.000    0.000  986.625   11.000    7.000
+  med   515.000    1.581    4.816    5.321    9.834    9.835    2.000    0.000 1026.431    6.000    7.000
+  max   516.000    1.657    4.852    5.583   28.552   25.327    4.000    2.000 1082.762   11.000    7.000
+Total counts >6, >16.67 ms: 9 2
+8765 steps=513 parts=72 bodies=8 points=6285 weight=0 impact=14 pressure=6 checks=73 spin=0 active=0
+8893 steps=989 parts=274 bodies=15 points=10497 weight=3 impact=14 pressure=29 checks=128 spin=0 active=0
+9021 steps=1453 parts=340 bodies=32 points=30465 weight=3 impact=32 pressure=57 checks=449 spin=0 active=0
+9147 steps=1852 parts=582 bodies=40 points=39508 weight=6 impact=38 pressure=98 checks=559 spin=0 active=0
+8890 steps=2053 parts=654 bodies=44 points=41298 weight=6 impact=41 pressure=102 checks=588 spin=0 active=0
+Queue and ticks are peak deferred and executed fixed steps per frame.

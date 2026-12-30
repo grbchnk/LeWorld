@@ -1,0 +1,34 @@
+LeWorld x64 | seed 742 | startup
+Window 2560 x 2560 studs generated in 2336.6 ms
+Entasis 1.0 seed=742 dt=1/240 workers=1 layers=4 no_gpu
+bodies=500 spawn_ms=1.540 awake=500
+peak_contact_bodies=500 peak_dynamic_contact_bodies=500 peak_tick=14 ticks=165 remaining_awake=0 retained=500
+tick n=165 us avg=615.567 p50=654.100 p95=1213.900 max=2130.200
+all_frames n=42 us avg=2418.298 p50=2752.400 p95=4101.800 max=4766.700
+four_ticks_all_awake n=15 us avg=3274.840 p50=3206.700 p95=4766.700 max=4766.700
+cpu_draw_list n=42 us avg=76.776 p50=70.000 p95=142.400 max=199.800
+idle_setup_ms=72.001
+idle_bodies=500 awake=0
+idle_advance_draw_us=0.015 extra_ticks=0
+idle_walk_pick_us=74.886
+bodies=5000 spawn_ms=17.210 awake=5000
+peak_contact_bodies=5000 peak_dynamic_contact_bodies=5000 peak_tick=14 ticks=480 remaining_awake=264 retained=5000
+tick n=480 us avg=7726.156 p50=7543.000 p95=11635.100 max=23751.400
+all_frames n=120 us avg=30904.626 p50=31618.800 p95=41696.000 max=49316.800
+four_ticks_all_awake n=15 us avg=34972.980 p50=33703.600 p95=49316.800 max=49316.800
+cpu_draw_list n=120 us avg=1251.613 p50=943.700 p95=2230.300 max=3993.300
+idle_setup_ms=1566.555
+idle_bodies=5000 awake=0
+idle_advance_draw_us=0.024 extra_ticks=0
+idle_walk_pick_us=401.043
+bodies=10000 spawn_ms=49.227 awake=10000
+peak_contact_bodies=10000 peak_dynamic_contact_bodies=10000 peak_tick=14 ticks=480 remaining_awake=828 retained=10000
+tick n=480 us avg=31056.834 p50=28888.700 p95=56894.600 max=112830.300
+all_frames n=120 us avg=124227.337 p50=119363.900 p95=204826.100 max=337768.800
+four_ticks_all_awake n=15 us avg=72781.613 p50=75508.100 p95=91913.400 max=91913.400
+cpu_draw_list n=120 us avg=2466.961 p50=1981.300 p95=4397.500 max=17226.400
+idle_setup_ms=2095.988
+idle_bodies=10000 awake=0
+idle_advance_draw_us=0.026 extra_ticks=0
+idle_walk_pick_us=504.588
+PILE_OK

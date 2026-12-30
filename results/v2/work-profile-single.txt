@@ -1,0 +1,9 @@
+Diagnostic v1 CPU run, affinity CPU 0, seed 742. Times in ms, excluding World vector allocations before generate().
+Rows: init, X+, Z-, diagonal, X-, Z+, diagonal.
+sample 396.38 lighting 51.85 copy 0.03 bake 1280.12 trees 41.45 mips 5.31 caves 2518
+sample 52.00 lighting 7.56 copy 3.57 bake 189.07 trees 6.41 mips 18.01 caves 2510
+sample 44.91 lighting 6.61 copy 3.05 bake 144.60 trees 1.46 mips 9.52 caves 2494
+sample 84.80 lighting 12.47 copy 2.91 bake 278.22 trees 2.06 mips 5.43 caves 2518
+sample 53.83 lighting 7.18 copy 3.41 bake 209.39 trees 1.32 mips 5.73 caves 2775
+sample 52.43 lighting 6.96 copy 2.77 bake 163.04 trees 1.42 mips 5.86 caves 2643
+sample 96.30 lighting 13.12 copy 3.54 bake 300.92 trees 2.30 mips 5.26 caves 2518

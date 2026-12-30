@@ -1,0 +1,16 @@
+Three diagnostic runs. All times in microseconds. Percentages of total wall time of each subset.
+Stage times from the SDK are subintervals of entasis_us. Phase labels come from Entasis SDK 1.0.0.
+Top 1545 of 1545
+cover_us 4.674 %
+entasis_us 92.993 %
+contacts_us 0.54 %
+loads_us 1.134 %
+Top 77 of 1545
+cover_us 4.402 %
+entasis_us 92.9 %
+contacts_us 0.621 %
+loads_us 1.623 %
+Three measurements for the group with the highest wall time ['source_tree_index', 'frame', 'end_tick', 'wall_us', 'thread_us', 'cover_us', 'entasis_us', 'contacts_us', 'loads_us', 'points', 'static_solves', 'queries', 'added_statics']
+[3.0, 90.0, 1817.0, 29224.47, 20021.225, 1269.464, 24341.506, 518.274, 2608.74, 48.0, 0.0, 0.0, 0.0]
+[3.0, 90.0, 1817.0, 3142.999, 3144.07, 14.372, 3098.3, 5.499, 3.025, 48.0, 0.0, 0.0, 0.0]
+[3.0, 90.0, 1817.0, 3295.22, 3295.456, 13.53, 3254.798, 5.018, 2.383, 48.0, 0.0, 0.0, 0.0]

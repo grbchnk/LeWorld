@@ -1,0 +1,7 @@
+Entasis 1.0.0, runtime C SDK
+https://github.com/Abyssal-Engine/Entasis/releases/tag/v1.0.0
+Windows archive SHA-256 e6d3785f0429bcb830b902473293684835fb8056b05c9fc9fe7070cc5de4d07f
+Linux archive SHA-256 939b58b41134bf85b510b3ce4a92940332b8f7471ede8b0ebc20b6f1a525cf2a
+Unmodified headers (identical for both packages), runtime binaries and import library.
+The build/entasis.dll copy is required next to the executable. See LICENSE and NOTICE.
+

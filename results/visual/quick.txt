@@ -1,0 +1,11 @@
+LeWorld x64 | seed 742 | startup
+Window 2560 x 2560 studs generated in 1808.0 ms
+D3D11   NVIDIA GeForce 940MX   AA 4x
+seed=742 1280x720 gpu_studs=1 warm cache, 6 frames each | reference and current paths in this executable
+open reference | pages 567 | tris 763480 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 0 | frustum 5833 | closed 0 | CPU ms 0.0871 | visibility setup ms 0 | GPU ms 7.19961
+open current | pages 493 | tris 717044 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 74 | frustum 5833 | closed 0 | CPU ms 0.0384167 | visibility setup ms 0 | GPU ms 7.11182
+excavated reference | pages 529 | tris 1780094 | edited 110330 / 110330 | L0..4 110330 0 0 0 0 | occluded 0 | frustum 5871 | closed 0 | CPU ms 0.0734167 | visibility setup ms 0 | GPU ms 13.1466
+excavated current | pages 528 | tris 650062 | edited 46913 / 106598 | L0..4 0 0 0 31478 15435 | occluded 0 | frustum 5872 | closed 0 | CPU ms 0.0865833 | visibility setup ms 0 | GPU ms 6.78379
+closed reference | pages 570 | tris 662150 | edited 818 / 818 | L0..4 818 0 0 0 0 | occluded 0 | frustum 5830 | closed 0 | CPU ms 0.122767 | visibility setup ms 0 | GPU ms 3.93642
+closed current | pages 2 | tris 18478 | edited 405 / 405 | L0..4 405 0 0 0 0 | occluded 1224 | frustum 5174 | closed 1 | CPU ms 0.0385 | visibility setup ms 0 | GPU ms 1.65051
+Profiles, selection freeze and opening the ceiling OK

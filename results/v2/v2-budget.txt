@@ -1,0 +1,13 @@
+seed 742 pages 2357 groups 17322 total upper cells 277152 occupied 175848 quad cells 209972
+atlas bytes 1818624
+50 atlas builds bytes 90931200 ms 4.68095
+scene 1 26624 2432 816 3584 8160 312 4224 40160 8160 2704 0 instances 5502 total 97176 roof 25220 empty 4500 dry 5604 lower2 29216
+scene 3 20480 4096 864 1536 7744 528 4224 19936 7364 2064 0 instances 4042 total 68836 roof 16584 empty 4245 dry 5084 lower2 18864
+scene 10 22528 2688 768 2304 6688 396 2368 35568 9176 1632 0 instances 5294 total 84116 roof 22164 empty 4853 dry 6224 lower2 26896
+scene 4 22528 5248 1504 4608 9136 512 6016 56752 13860 2144 0 instances 8155 total 122308 roof 36432 empty 7722 dry 9316 lower2 41264
+seed 42 pages 1640 groups 12209 total upper cells 195344 occupied 125800 quad cells 148796
+atlas bytes 1417216
+50 atlas builds bytes 70860800 ms 3.26771
+seed 4000000007 pages 962 groups 7067 total upper cells 113072 occupied 72263 quad cells 86084
+atlas bytes 991232
+50 atlas builds bytes 49561600 ms 2.07196

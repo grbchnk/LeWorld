@@ -1,0 +1,114 @@
+LeWorld x64 | seed 418 | startup
+Window 2560 x 2560 studs generated in 1939.4 ms
+Exact synthetic arch and pigment boundaries OK, 3 reductions
+Tint atlas bytes 1916928
+seed 418 origin -320,-320 vaults 187669 dye checks 375338 old floor vs top RGBA mismatch 187658
+old L1 lost 0 false 0 filled >=30 plates 0
+old L2 lost 14185 false 8992 filled >=30 plates 11188
+old L3 lost 24953 false 16932 filled >=30 plates 19775
+old L4 lost 44486 false 32561 filled >=30 plates 36838
+worst old gap fill 391 plates at local x,z -34,-1274 L4
+new footprint checks 26850304 lost 0 false 0 gaps filled 0 transition errors 0
+Geometry, stud dimensions and transition continuity OK
+Exact top height, RGBA, wall dye, first mip, cap and stud masks checked for 6553600 studs
+Map OK: 6400 chunks, 9269382 logical parts, 5802778 exterior, 6595190 exposed studs
+1926086 caps, 591754 cross seams, 20572 overhangs
+Zone 0 cells=921034 delta=1.09161 plots=0
+Zone 1 cells=47090 delta=4.98656 plots=0
+Zone 2 cells=16929 delta=4.9751 plots=0
+Zone 3 cells=21431 delta=3.87971 plots=37
+Zone 4 cells=46097 delta=3.71371 plots=185
+Zone 5 cells=61138 delta=3.90548 plots=339
+Zone 6 cells=14670 delta=6.1197 plots=21
+Zone 7 cells=25666 delta=9.39147 plots=0
+Zone 8 cells=143998 delta=2.95048 plots=359
+Zone 9 cells=88771 delta=4.84461 plots=0
+Zone 10 cells=17824 delta=2.37629 plots=47
+Zone 11 cells=77808 delta=3.46191 plots=417
+Zone 12 cells=36668 delta=0.761372 plots=34
+Zone 13 cells=71851 delta=1.67275 plots=516
+Zone 14 cells=14127 delta=3.49073 plots=70
+Zone 15 cells=33298 delta=2.05168 plots=44
+Part 0 1x1x3 ground=1317249 rotated=228262 vegetation=86
+Part 1 2x1x3 ground=2580278 rotated=1704490 vegetation=34813
+Part 2 3x1x3 ground=672373 rotated=522627 vegetation=0
+Part 3 4x1x3 ground=502152 rotated=417352 vegetation=1811
+Part 4 6x1x3 ground=321274 rotated=288969 vegetation=0
+Part 5 8x1x3 ground=232739 rotated=216632 vegetation=0
+Part 6 10x1x3 ground=180227 rotated=170412 vegetation=0
+Part 7 12x1x3 ground=45616 rotated=41723 vegetation=0
+Part 8 16x1x3 ground=29815 rotated=27700 vegetation=0
+Part 9 2x2x3 ground=864648 rotated=432006 vegetation=18220
+Part 10 3x2x3 ground=415952 rotated=268805 vegetation=11148
+Part 11 4x2x3 ground=299074 rotated=217409 vegetation=22257
+Part 12 6x2x3 ground=187926 rotated=156269 vegetation=0
+Part 13 8x2x3 ground=135725 rotated=119810 vegetation=0
+Part 14 10x2x3 ground=104317 rotated=95141 vegetation=0
+Part 15 6x4x3 ground=21471 rotated=13012 vegetation=0
+Part 16 10x4x3 ground=12919 rotated=9380 vegetation=0
+Part 17 12x4x3 ground=10819 rotated=8269 vegetation=0
+Part 18 8x8x3 ground=7726 rotated=3800 vegetation=0
+Part 19 16x8x3 ground=3720 rotated=2523 vegetation=0
+Part 20 10x10x3 ground=4751 rotated=2357 vegetation=0
+Part 21 24x12x3 ground=1301 rotated=912 vegetation=0
+Part 22 1x1x1 ground=284213 rotated=59506 vegetation=0
+Part 23 2x1x1 ground=277321 rotated=115985 vegetation=7938
+Part 24 3x1x1 ground=48167 rotated=25315 vegetation=342
+Part 25 4x1x1 ground=31083 rotated=16127 vegetation=492
+Part 26 5x1x1 ground=25020 rotated=13438 vegetation=0
+Part 27 6x1x1 ground=7319 rotated=3602 vegetation=0
+Part 28 8x1x1 ground=3126 rotated=1566 vegetation=0
+Part 29 10x1x1 ground=2235 rotated=1165 vegetation=0
+Part 30 12x1x1 ground=1185 rotated=603 vegetation=0
+Part 31 2x2x1 ground=22997 rotated=11448 vegetation=1033
+Part 32 3x2x1 ground=11500 rotated=5735 vegetation=643
+Part 33 4x2x1 ground=5377 rotated=2649 vegetation=7004
+Part 34 6x2x1 ground=2698 rotated=1314 vegetation=1130
+Part 35 8x2x1 ground=1176 rotated=557 vegetation=1564
+Part 36 10x2x1 ground=699 rotated=359 vegetation=0
+Part 37 12x2x1 ground=370 rotated=180 vegetation=0
+Part 38 14x2x1 ground=225 rotated=96 vegetation=0
+Part 39 16x2x1 ground=136 rotated=71 vegetation=0
+Part 40 3x3x1 ground=5010 rotated=2479 vegetation=0
+Part 41 4x4x1 ground=1608 rotated=804 vegetation=0
+Part 42 6x4x1 ground=698 rotated=359 vegetation=0
+Part 43 8x4x1 ground=388 rotated=183 vegetation=0
+Part 44 10x4x1 ground=186 rotated=91 vegetation=0
+Part 45 12x4x1 ground=137 rotated=72 vegetation=0
+Part 46 6x6x1 ground=276 rotated=128 vegetation=0
+Part 47 8x6x1 ground=147 rotated=77 vegetation=0
+Part 48 10x6x1 ground=99 rotated=48 vegetation=0
+Part 49 12x6x1 ground=48 rotated=23 vegetation=0
+Part 50 14x6x1 ground=29 rotated=16 vegetation=0
+Part 51 16x6x1 ground=23 rotated=9 vegetation=0
+Part 52 24x6x1 ground=0 rotated=0 vegetation=0
+Part 53 8x8x1 ground=88 rotated=35 vegetation=0
+Part 54 11x8x1 ground=35 rotated=12 vegetation=0
+Part 55 16x8x1 ground=6 rotated=3 vegetation=0
+Part 56 1x1x1 ground=38986 rotated=7838 vegetation=0
+Part 57 2x1x1 ground=36033 rotated=14427 vegetation=3412
+Part 58 2x2x1 ground=2774 rotated=1410 vegetation=0
+Part 59 4x1x1 ground=3725 rotated=1934 vegetation=0
+Part 60 4x2x1 ground=631 rotated=294 vegetation=0
+Part 61 2x1x3 ground=76718 rotated=31047 vegetation=0
+Part 62 2x2x3 ground=28192 rotated=12530 vegetation=5388
+Part 63 3x2x3 ground=1507 rotated=651 vegetation=0
+Part 64 2x1x3 ground=21693 rotated=9452 vegetation=0
+Part 65 2x2x3 ground=802 rotated=383 vegetation=0
+Part 66 3x2x3 ground=17 rotated=10 vegetation=0
+Part 67 8x1x1 ground=348 rotated=178 vegetation=0
+Part 68 3x1x1 ground=6142 rotated=3260 vegetation=0
+Part 69 1x1x2 ground=7186 rotated=4417 vegetation=0
+Part 70 1x1x2 ground=324444 rotated=152319 vegetation=3245
+Part 71 2x3x3 ground=7427 rotated=3293 vegetation=0
+Part 72 3x1x3 ground=11598 rotated=5685 vegetation=0
+Part 73 1x1x1 ground=0 rotated=0 vegetation=12486
+Part 74 1x1x3 ground=0 rotated=0 vegetation=18947
+Part 75 1x1x1 ground=0 rotated=0 vegetation=1959
+Part 76 2x4x3 ground=6680 rotated=2770 vegetation=0
+Part 77 3x3x3 ground=511 rotated=256 vegetation=0
+Part 78 4x2x3 ground=8271 rotated=4251 vegetation=0
+Types used: 78 / 79
+Trees OK, 320 assemblies with 29015 parts, 1662 active / 2069 valid sites
+Contact check: 6638 terrain joints, 145 across pages, 12 local graph and restore checks
+ERROR: No LOD overlap

@@ -1,0 +1,30 @@
+LeWorld x64 | seed 742 | startup
+Window 2560 x 2560 studs generated in 1914.3 ms
+D3D11   NVIDIA GeForce 940MX   AA 4x
+Survey camera -141.8 73.2 135.8 yaw 0.55 pitch -0.37
+Offscreen, serialized GPU completion, HUD false
+1280x720  Hybrid  quality 2  culling true  seed 742  frames 1  warmup 8  fixed
+FPS 136.45  wall avg 7.329 ms  p95 7.329  p99 7.329  max 7.329  over 16.67 ms 0/1
+CPU submit avg 0.035 ms  p95 0.035  GPU avg 6.509 ms  p95 6.509  samples 1
+GPU p99 6.509 ms  max 6.509 ms
+Mean draws 29.0  triangles 811264  detailed 12102  proxy 8776  new chunks 0
+View 16  stud-mode Auto  ranges 144 160 100%  CPU stud list 0.000 ms  CPU chunks 0.000 ms
+RAM sampled WS max 181.7 MiB  process peak 181.7 MiB  DXGI local sampled max 116.3 MiB (-1 unavailable)
+cull         GPU  0.002 ms  triangles        0  draws 0.00
+mesh         GPU  0.490 ms  triangles    34456  draws 3.00
+bodies       GPU  1.897 ms  triangles   120944  draws 9.00
+cylinders    GPU  0.789 ms  triangles    33088  draws 2.00
+grid1        GPU  0.818 ms  triangles   218304  draws 6.00
+grid2        GPU  0.302 ms  triangles    80976  draws 3.00
+grid4        GPU  1.133 ms  triangles   305736  draws 3.00
+grid8        GPU  0.056 ms  triangles    17760  draws 1.00
+grid16       GPU  0.000 ms  triangles        0  draws 0.00
+upscale      GPU  0.000 ms  triangles        0  draws 0.00
+sky          GPU  0.730 ms  triangles        0  draws 2.00
+resolve      GPU  0.292 ms  triangles        0  draws 0.00
+hud          GPU  0.000 ms  triangles        0  draws 0.00
+Path 0  CPU scene 0.0011  upload 0.0119  dynamic 192 bytes  finish 7.2901 ms
+Faces 2  grid 3  compute true  probe 0  raster divisor 1
+Trees 1 density 65% range 0 last frame (real/medium/far) 18/14/203
+Pages 569 | hidden 0 | frustum 5831 | sealed 0 | edited 0/0 | mesh bytes 0 | L0..4 0 0 0 0 0
+Far resolution 100%

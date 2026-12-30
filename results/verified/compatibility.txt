@@ -1,0 +1,4 @@
+Cross-version camera, edits and pigments OK; erased 611, compared 5801 parts
+Cross-version camera, edits and pigments OK; erased 611, compared 5801 parts
+67cf4c227087c958eb07d036c95eea9f044f4953f2d9864573d1a6c057c20bda  base.lw2
+67cf4c227087c958eb07d036c95eea9f044f4953f2d9864573d1a6c057c20bda  work.lw2

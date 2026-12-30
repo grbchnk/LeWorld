@@ -1,0 +1,12 @@
+db995c604f5fd4052c6b7e7a1608370ecc440a70365129e158edfb26964045f4  v2/build/LeWorld.exe
+44a8223ab4df43c57e058a9ac828c55c872f674cb214d2e28242f54c8eb391d2  v2/src/scene.hlsl
+v2/build/LeWorld.exe: PE32+ executable for MS Windows 5.02 (GUI), x86-64 (stripped to external PDB), 11 sections
+	DLL Name: d3d11.dll
+	DLL Name: D3DCOMPILER_47.dll
+	DLL Name: dxgi.dll
+	DLL Name: GDI32.dll
+	DLL Name: KERNEL32.dll
+	DLL Name: msvcrt.dll
+	DLL Name: ole32.dll
+	DLL Name: USER32.dll
+Embedded HLSL exact, command line switches OK

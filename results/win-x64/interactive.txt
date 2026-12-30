@@ -1,0 +1,17 @@
+visible, responding [] LeWorld   ·   Мир 3793324456   ·   36 FPS
+render LeWorld-939695906.png 858626
+render LeWorld-939696812.png 684854
+LeWorld x64 | seed 3793324456 | startup
+Window 2560 x 2560 studs generated in 1512.9 ms
+D3D11   NVIDIA GeForce 940MX   AA 4x
+Interactive window ready
+Closed normally
+
+visible, responding ['--tree-demo'] LeWorld   ·   Мир 742   ·   55 FPS
+render LeWorld-939702671.png 471435
+LeWorld x64 | seed 742 | startup
+Window 2560 x 2560 studs generated in 1374.5 ms
+D3D11   NVIDIA GeForce 940MX   AA 4x
+Interactive window ready
+Closed normally
+
