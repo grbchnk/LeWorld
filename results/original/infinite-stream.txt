@@ -1,7 +1,0 @@
-Window 2560 x 2560 studs generated in 2624.2 ms
-D3D11   NVIDIA GeForce 940MX   AA 4x
-Streaming benchmark, serialized GPU, 1280x720
-Shift 320,0 in 546.2 ms while rendering 42 frames; publish CPU 0.53 ms, frame 15.20 ms
-Shift 0,-320 in 453.0 ms while rendering 45 frames; publish CPU 0.22 ms, frame 13.63 ms
-Shift -320,320 in 1162.4 ms while rendering 153 frames; publish CPU 0.24 ms, frame 10.31 ms
-Returned to origin, live edit preserved; frame median 7.84 p95 12.64 ms, peak WS 260.2 MiB, local GPU 120.8 MiB

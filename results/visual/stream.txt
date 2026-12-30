@@ -1,8 +1,0 @@
-LeWorld x64 | seed 742 | startup
-Window 2560 x 2560 studs generated in 1612.5 ms
-D3D11   NVIDIA GeForce 940MX   AA 4x
-Streaming benchmark, serialized GPU, 1280x720
-Shift 320,0 in 874.4 ms while rendering 82 frames; publish CPU 0.89 ms, frame 18.14 ms
-Shift 0,-320 in 416.1 ms while rendering 43 frames; publish CPU 0.40 ms, frame 17.37 ms
-Shift -320,320 in 643.8 ms while rendering 95 frames; publish CPU 0.32 ms, frame 12.63 ms
-Returned to origin, live edit preserved; frame median 8.48 p95 10.56 ms, peak WS 263.4 MiB, local GPU 126.6 MiB

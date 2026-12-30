@@ -1,2 +1,0 @@
-5 refills vs cold generation OK including cells, tints, trees, pages and mips
-Chained background refill, edit during flight, camera, buffer and pigment OK

@@ -1,3 +1,0 @@
-out/probe.hlsl
-llvmpipe (LLVM 19.1.7, 256 bits)
-Vertices 472704 dye checks 354528 wall vertex comparisons 32736 failures 0

@@ -1,9 +1,0 @@
-Window 2560 x 2560 studs generated in 2471.4 ms
-D3D11   NVIDIA GeForce 940MX   AA 4x
-Tree toggle, camera, density and range OK
-Far resolution slider and reset OK
-MSAA cycle OK
-LOD controls OK
-Mouse buttons, sphere and wheel OK
-Rotation key, world regeneration and GPU upload OK: 742 -> 930085685
-Swap chain, resize, HUD and all modes OK

@@ -1,1 +1,0 @@
-speed 1440 seconds 2.96673 shifts 10 slowed_ticks 68 stopped_ticks 4 episodes 1 late_ticks 10

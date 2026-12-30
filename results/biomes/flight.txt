@@ -1,4 +1,0 @@
-LeWorld x64 | seed 742 | startup
-Window 2560 x 2560 studs generated in 2177.5 ms
-D3D11   NVIDIA GeForce 940MX   AA 4x
-Flight +X, serialized D3D11, view 3072, speed 1440, distance 3275.7, elapsed 10168.9 ms, frames 69, shifts 10, limited 6433.8 ms (including stops), stops 7, stopped 3333.4 ms, longest 1091.7 ms

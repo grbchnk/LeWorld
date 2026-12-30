@@ -1,3 +1,0 @@
-wine64 cmd /c launch.cmd --test --seed 742
-free(): invalid pointer
-Wine exit 134

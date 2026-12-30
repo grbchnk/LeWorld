@@ -1,8 +1,0 @@
-seed=742 1920x1080 gpu_studs=0 warm cache, 6 frames each | before=editable archive
-open before | pages 647 | tris 716512 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 0 | frustum 5753 | closed 0 | CPU ms 0.798275 | visibility setup ms 3.83333e-05 | GPU ms n/a
-open after | pages 560 | tris 666516 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 87 | frustum 5753 | closed 0 | CPU ms 1.29984 | visibility setup ms 0.21385 | GPU ms n/a
-excavated before | pages 803 | tris 1577276 | edited 113994 / 113994 | L0..4 113994 0 0 0 0 | occluded 0 | frustum 5597 | closed 0 | CPU ms 0.0927337 | visibility setup ms 2.33333e-05 | GPU ms n/a
-excavated after | pages 803 | tris 266840 | edited 9582 / 113994 | L0..4 0 0 1655 7927 0 | occluded 0 | frustum 5597 | closed 0 | CPU ms 0.0928805 | visibility setup ms 0.000953 | GPU ms n/a
-closed before | pages 647 | tris 661272 | edited 818 / 818 | L0..4 818 0 0 0 0 | occluded 0 | frustum 5753 | closed 0 | CPU ms 0.368905 | visibility setup ms 3.16667e-05 | GPU ms n/a
-closed after | pages 2 | tris 18390 | edited 405 / 405 | L0..4 405 0 0 0 0 | occluded 2376 | frustum 4022 | closed 1 | CPU ms 0.0130648 | visibility setup ms 0.0006375 | GPU ms n/a
-Profiles, selection freeze and opening the ceiling OK

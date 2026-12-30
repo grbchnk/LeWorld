@@ -1,2 +1,0 @@
-LeWorld x64 | seed 742 | startup
-ERROR: Extract the entire archive. Place entasis.dll next to LeWorld.exe.

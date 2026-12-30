@@ -1,7 +1,0 @@
-seed 742 pages 2357 groups 17322 total upper cells 277152 occupied 175848 quad cells 209972
-scene 1 26624 4736 3584 9056 4224 46592 5604 2704 0 instances 5228 total 103124 roof 31168 empty 10443 dry 5604 lower2 29216
-scene 3 20480 6400 1536 9120 4224 25856 5084 2064 0 instances 3778 total 74764 roof 22512 empty 10151 dry 5084 lower2 18864
-scene 10 22528 4800 2304 7824 2368 43168 6224 1632 0 instances 4988 total 90848 roof 28896 empty 11541 dry 6224 lower2 26896
-scene 4 22528 9088 4608 10512 6016 68544 9316 2144 0 instances 7680 total 132756 roof 46880 empty 18133 dry 9316 lower2 41264
-seed 42 pages 1640 groups 12209 total upper cells 195344 occupied 125800 quad cells 148796
-seed 4000000007 pages 962 groups 7067 total upper cells 113072 occupied 72263 quad cells 86084

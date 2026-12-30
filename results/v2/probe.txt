@@ -1,3 +1,0 @@
-../probe2.hlsl
-llvmpipe (LLVM 19.1.7, 256 bits)
-Vertices 398592 dye checks 298944 failures 0

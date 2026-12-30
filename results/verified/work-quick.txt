@@ -1,8 +1,0 @@
-seed=742 1920x1080 gpu_studs=0 warm cache, 6 frames each | reference and current paths in this executable
-open reference | pages 567 | tris 806542 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 0 | frustum 5833 | closed 0 | CPU ms 0.000121667 | visibility setup ms 0 | GPU ms n/a
-open current | pages 493 | tris 759578 | edited 0 / 0 | L0..4 0 0 0 0 0 | occluded 74 | frustum 5833 | closed 0 | CPU ms 0.000158667 | visibility setup ms 0 | GPU ms n/a
-excavated reference | pages 529 | tris 1809830 | edited 113018 / 113018 | L0..4 113018 0 0 0 0 | occluded 0 | frustum 5871 | closed 0 | CPU ms 0.000116833 | visibility setup ms 0 | GPU ms n/a
-excavated current | pages 528 | tris 686366 | edited 38864 / 109244 | L0..4 0 0 3340 35524 0 | occluded 0 | frustum 5872 | closed 0 | CPU ms 9.18333e-05 | visibility setup ms 0 | GPU ms n/a
-closed reference | pages 570 | tris 711836 | edited 818 / 818 | L0..4 818 0 0 0 0 | occluded 0 | frustum 5830 | closed 0 | CPU ms 0.000118333 | visibility setup ms 0 | GPU ms n/a
-closed current | pages 2 | tris 18390 | edited 405 / 405 | L0..4 405 0 0 0 0 | occluded 1224 | frustum 5174 | closed 1 | CPU ms 9.01667e-05 | visibility setup ms 0 | GPU ms n/a
-Profiles, selection freeze and opening the ceiling OK

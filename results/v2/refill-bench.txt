@@ -1,8 +1,0 @@
-x 320 fresh_ms 215.749 refill_ms 204.259 atlas_bytes 1802240
-x 640 fresh_ms 257.159 refill_ms 232.803 atlas_bytes 1753088
-x 960 fresh_ms 224.65 refill_ms 222.688 atlas_bytes 1679360
-x 1280 fresh_ms 214.837 refill_ms 203.232 atlas_bytes 1703936
-x 1600 fresh_ms 217.548 refill_ms 212.453 atlas_bytes 1753088
-x 1920 fresh_ms 206.979 refill_ms 215.923 atlas_bytes 1818624
-x 2240 fresh_ms 189.472 refill_ms 175.888 atlas_bytes 1941504
-x 2560 fresh_ms 168.787 refill_ms 157.045 atlas_bytes 1990656
