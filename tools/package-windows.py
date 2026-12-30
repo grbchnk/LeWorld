@@ -1,4 +1,4 @@
-"""Package the MSVC build. Run from any working directory after build.cmd."""
+"""Package a Windows x64 build. Run from any working directory after build.cmd."""
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -27,6 +27,7 @@ with ZipFile(root / 'LeWorld-Windows-x64.zip', 'w', compression=ZIP_DEFLATED, co
     for name in ('LICENSE', 'NOTICE', 'ORIGIN.txt'):
         archive.write(sdk / name, 'LeWorld/Entasis/' + name)
     archive.writestr('LeWorld/README-RU.txt', instructions)
+    archive.writestr('LeWorld/compare-lod.cmd', (root/'tools/compare-lod.cmd').read_text('ascii').replace('\n','\r\n'))
     archive.writestr('LeWorld/tree-demo.cmd','@echo off\r\ncd /d "%~dp0"\r\nstart "" "LeWorld.exe" --tree-demo\r\n')
     archive.writestr('LeWorld/check.cmd', '''@echo off
 cd /d "%~dp0"

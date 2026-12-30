@@ -104,7 +104,7 @@ class Renderer {
     ComPtr<ID3D11BlendState> blend;
     ComPtr<ID3D11DepthStencilState> skyDepth,opaqueDepth;
     ComPtr<ID3D11VertexShader> brickVS,faceVS,compactVS,gridVS,screenVS;
-    ComPtr<ID3D11PixelShader> brickPS,pegPS,fadeBoxPS,fadePegPS,cylinderPS,gridPS,opaqueGridPS,skyPS,hudPS,menuPS;
+    ComPtr<ID3D11PixelShader> brickPS,pegPS,fadeBoxPS,fadePegPS,cylinderPS,gridPS,opaqueGridPS,plainGridPS,skyPS,hudPS,menuPS;
     ComPtr<ID3D11InputLayout> brickLayout,gridLayout;
     ComPtr<ID3D11PixelShader> upscale;
     ComPtr<ID3D11ShaderResourceView> farColor,farDepth;
@@ -118,15 +118,15 @@ class Renderer {
     ComPtr<ID3D11PixelShader> movingPS;
     ComPtr<ID3D11InputLayout> movingLayout;
     std::array<DrawRange,batchCount> procedural;
-    std::array<Buffer,levels> gridIB,compactIB;
-    std::array<UINT,levels> gridCount{};
+    std::array<Buffer,levels+1> gridIB,compactIB;
+    std::array<UINT,levels+1> gridCount{};
     ComPtr<ID3D11ComputeShader> cullCS;
     Buffer tileBuffer,generated,args;
     ComPtr<ID3D11ShaderResourceView> tileView;
     ComPtr<ID3D11UnorderedAccessView> generatedUAV,argsUAV;
     unsigned capacity=0;
     int indirectMesh=0,indirectRay=0;
-    void uploadStuds(const Scene&);
+    void uploadStuds(const Scene&,const Settings&);
     struct Query {
         Buffer counts;
         bool indirect=false;
@@ -145,6 +145,7 @@ class Renderer {
     void viewport(int x,int y,int w,int h);
 public:
     bool profile=false;
+    float benchmarkSeconds=-1;
     std::array<UINT64,Sky+1> vs{},ps{},covered{};
     int width=0,height=0;
     std::string adapter;

@@ -63,7 +63,7 @@ Origin findLand(uint32_t seed) {
 World::World(uint32_t s):World(s,findLand(s)) {}
 World::World(uint32_t s,Origin offset,const World* previous):
     field(pitch*pitch),seed(s),fringe(2*halo*(pitch+side)),
-    origin(offset),vaults(side*side),caves(tiles*tiles),tintPages(tiles*tiles),roofQuads(tiles*tiles),roofMask(tiles*tiles),
+    origin(offset),vaults(side*side),caves(tiles*tiles),tintPages(tiles*tiles),terrainError(tiles*tiles),roofQuads(tiles*tiles),roofMask(tiles*tiles),
     colors(span*span),heights(span*span),
     filledBelow(tiles*tiles),bounds(tiles*tiles) {
     if(previous && ((offset.x-previous->origin.x)%shiftSize || (offset.z-previous->origin.z)%shiftSize || previous->seedValue()!=s || std::abs(offset.x-previous->origin.x)>=span ||
@@ -151,6 +151,7 @@ void World::generate(int dx,int dz,const World* previous) {
                 int old=v*tiles+u;
                 bounds[k]=previous->bounds[old];filledBelow[k]=previous->filledBelow[old];
                 roofMask[k]=previous->roofMask[old];
+                terrainError[k]=previous->terrainError[old];
                 roofQuads[k]=previous->roofQuads[old];
                 tintPages[k]=previous->tintPages[old];
                 caves[k]=previous->caves[old];
@@ -193,6 +194,61 @@ std::vector<VaultTint> World::tintAtlas() const {
 
 void World::bakePage(int tx,int tz,Chunk& scratch) {
     pack<true>(tx,tz,scratch,this);
+    // Compute once per NEW page in the parallel bake, never on a camera
+    // change. Mirror construction.cpp integer filtering and HLSL round-even.
+    int key=tz*tiles+tx;
+    auto& error=terrainError[key];
+    error={};
+    struct CellRange {int value,lo,hi;};
+    CellRange ranges[tileSize*tileSize];
+    for(int z=0;z<tileSize;++z) for(int x=0;x<tileSize;++x) {
+        int h=surfacePlates((tz*tileSize+z)*span+tx*tileSize+x);
+        ranges[z*tileSize+x]={h*64,h,h};
+    }
+    int n=tileSize;
+    uint16_t uneven=0;
+    for(auto& peak:error.peak) {
+        for(int z=0;z<n;z+=2) for(int x=0;x<n;x+=2) {
+            auto a=ranges[z*n+x],b=ranges[z*n+x+1],c=ranges[(z+1)*n+x],d=ranges[(z+1)*n+x+1];
+            int value=(a.value+b.value+c.value+d.value+2)/4;
+            int lo=std::min({a.lo,b.lo,c.lo,d.lo}),hi=std::max({a.hi,b.hi,c.hi,d.hi});
+            int h=(value+31+((value>>6)&1))>>6;
+            peak=uint16_t(std::max({int(peak),hi-h,h-lo}));
+            if(n==16 || n==8) {
+                // In mixed pages transitions can stop per shelf. Avoid
+                // smoothing a tall cliff into a neighbouring 8x8 terrace.
+                int shift=n==16?2:1;
+                auto bit=uint16_t(1u<<(4*(z>>shift)+(x>>shift)));
+                int delta=std::max({a.value,b.value,c.value,d.value})-
+                          std::min({a.value,b.value,c.value,d.value});
+                if(n==16 && delta>6*64) uneven|=bit;
+                if(n==8 && delta>8*64) error.sharp|=bit;
+            }
+            ranges[(z/2)*(n/2)+x/2]={value,lo,hi};
+        }
+        n/=2;
+    }
+    // Never use a representative sample to decide whether a vault exists.
+    // The four source intervals must agree on occupancy, overlap and differ
+    // by at most one course. Keep mixed portals at their authored pitch.
+    for(unsigned m=roofMask[key]&~uneven;m;m&=m-1) {
+        int k=std::countr_zero(m);
+        bool safe=true;
+        for(int q=0;q<4 && safe;++q) {
+            int x=tx*cells+4*(k%4)+2*(q%2),z=tz*cells+4*(k/4)+2*(q/2);
+            auto v=vault(x+1,z+1);
+            int floor=v.floor,ceiling=v.ceiling;
+            for(int j=z;j<z+2;++j) for(int i=x;i<x+2;++i) {
+                auto p=vault(i,j);
+                if(bool(p.ceiling)!=bool(v.ceiling) || abs(p.floor-v.floor)>3 ||
+                   abs(p.ceiling-v.ceiling)>3) safe=false;
+                floor=std::max(floor,int(p.floor));
+                ceiling=std::min(ceiling,int(p.ceiling));
+            }
+            if(v.ceiling && floor>=ceiling) safe=false;
+        }
+        if(safe) error.coarseVault|=uint16_t(1u<<k);
+    }
 }
 void World::build(int tx,int tz,Chunk& chunk) const {
     pack<false>(tx,tz,chunk,nullptr);

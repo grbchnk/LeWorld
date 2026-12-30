@@ -266,6 +266,7 @@ void Renderer::initializeShaders(int probe) {
     vertex("ScreenVS",screenVS);
     pixel("BrickPS",brickPS);pixel("CylinderPS",cylinderPS);pixel("PegPS",pegPS);
     pixel("FadeBoxPS",fadeBoxPS);pixel("FadePegPS",fadePegPS); pixel("GridPS",gridPS); pixel("OpaqueGridPS",opaqueGridPS);
+    pixel("PlainGridPS",plainGridPS);
     pixel("UpscalePS",upscale); pixel("SkyPS",skyPS); pixel("OceanPS",oceanPS); pixel("HudPS",hudPS); pixel("MenuPS",menuPS);
     D3D11_SAMPLER_DESC samp{};
     samp.AddressU=samp.AddressV=samp.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -323,7 +324,7 @@ void Renderer::initializeMeshes(const World& world) {
     instances=buffer(65536*sizeof(Instance),vertex);
     patches=buffer(tiles*tiles*sizeof(Patch),vertex);
     std::vector<uint16_t> idx;
-    for(int lod=0;lod<levels;++lod) {
+    for(int lod=0;lod<=levels;++lod) {
         idx.clear();
         int n=tileSize>>lod;
         for(int face=0;face<n*n*3;++face)
@@ -554,7 +555,7 @@ void Renderer::viewport(int x,int y,int w,int h) {
     ctx->RSSetViewports(1,&v);
 }
 
-void Renderer::uploadStuds(const Scene& scene) {
+void Renderer::uploadStuds(const Scene& scene,const Settings& settings) {
     const UINT tilesCount=UINT(scene.studTiles.size());
     if(!tilesCount) return;
     if(!tileBuffer) {
@@ -579,9 +580,11 @@ void Renderer::uploadStuds(const Scene& scene) {
         DX(device->CreateUnorderedAccessView(b.Get(),&view,&uav));
     };
     if(!args) output(args,argsUAV,60,true);
-    if(tilesCount*1024>capacity) {
-        capacity=((tilesCount+31)/32)*32768;
-        output(generated,generatedUAV,UINT(capacity*3*sizeof(Instance)),false);
+    const UINT mesh=studBufferLayout(tilesCount,height*.8660254f,lodScales[settings.quality]);
+    const UINT required=2*mesh+tilesCount*tileSize*tileSize;
+    if(required>capacity) {
+        capacity=((required+8191)/8192)*8192;
+        output(generated,generatedUAV,UINT(capacity*sizeof(Instance)),false);
     }
     D3D11_MAPPED_SUBRESOURCE mapped{};
     DX(ctx->Map(tileBuffer.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped));
@@ -590,7 +593,7 @@ void Renderer::uploadStuds(const Scene& scene) {
     D3D11_DRAW_INDEXED_INSTANCED_INDIRECT_ARGS commands[3]{};
     for(UINT i=0;i<3;++i) {
         auto r=procedural[i==2?Cylinder:Peg];
-        commands[i]={r.count,0,r.first,0,i*capacity};
+        commands[i]={r.count,0,r.first,0,i*mesh};
     }
     ctx->UpdateSubresource(args.Get(),0,nullptr,commands,0,0);
 }
@@ -824,7 +827,7 @@ void Renderer::draw(Scene& scene,const Camera& cam,const Settings& settings,Read
          float(settings.tint),float(span),float(width),float(height),lodScales[settings.quality],float(settings.volumes()),
          float(samples),float((settings.studs!=Off)+2*settings.farDetail),preview.hit.point,marker,scene.selected.eye,float(compactPanel?menu::statsH:menu::detailH)/hudH,settings.studRadiusLimit(),{float(settings.cull),settings.trees && !settings.inspect?float(settings.density):0.f,float(settings.menu)},
          float((mapOrigin.x%span+span)%span),float((mapOrigin.z%span+span)%span),
-         float(settings.viewDistance),float(GetTickCount64()%3600000)*.001f};
+         float(settings.viewDistance),benchmarkSeconds>=0?benchmarkSeconds:float(GetTickCount64()%3600000)*.001f};
     static_assert(sizeof(Constants)==192);
     auto uploadStart=std::chrono::steady_clock::now();
     stats.bytes=sizeof(cb);
@@ -866,7 +869,7 @@ void Renderer::draw(Scene& scene,const Camera& cam,const Settings& settings,Read
         upload(volumeWeights,buckets);
     }
     if(indirect && changed) {
-        uploadStuds(scene);
+        uploadStuds(scene,settings);
         stats.bytes+=scene.studTiles.size()*8+60;
     }
     ++frame;
@@ -1162,8 +1165,13 @@ void Renderer::draw(Scene& scene,const Camera& cam,const Settings& settings,Read
     // Keep every masked transition at native resolution. Coverage masks
     // are defined in the same pixel coordinates as the near solid geometry.
     constexpr int firstFar=regularBucket[2];
-    bool multi=settings.farScale<100;
-    if(!multi) sizeFarLayer(0,0);
+    // Closed rooms, narrow vistas and the catalogue can have no far pass.
+    // Avoid a full-screen clear, depth resolve and upscale in those frames.
+    auto populated=[](const auto& batch){return !batch.empty();};
+    bool multi=settings.farScale<100 &&
+        (std::any_of(scene.grids.begin()+firstFar,scene.grids.end(),populated) ||
+         std::any_of(scene.objects.begin()+nativeCount,scene.objects.end(),populated));
+    if(settings.farScale==100) sizeFarLayer(0,0);
     for(int i=0;i<gridBuckets;++i) {
         if(i==firstFar && multi) {
             sizeFarLayer((width*settings.farScale+99)/100,(height*settings.farScale+99)/100);
@@ -1191,7 +1199,8 @@ void Renderer::draw(Scene& scene,const Camera& cam,const Settings& settings,Read
                 issue(gridCount[gridIndex[i]],masked,0,0);
             }
             if(count>masked) {
-                ctx->PSSetShader(opaqueGridPS.Get(),nullptr,0);
+                bool plain=!settings.farDetail || (settings.adaptive() && logicalLevel[i]>=2);
+                ctx->PSSetShader(plain?plainGridPS.Get():opaqueGridPS.Get(),nullptr,0);
                 issue(gridCount[gridIndex[i]],count-masked,0,0);
             }
         }
@@ -1519,6 +1528,7 @@ void Renderer::updateMenu(const Settings& s,float speed,const Readout& r) {
             case VK_F7:on=s.studs==Polygon;break;
             case 'V':on=s.vsync;break;
             case 'O':on=s.occlusion;break;
+            case 'L':on=s.adaptive();title=on?L"LOD · По экрану    L":L"LOD · По расстоянию    L";break;
             case 'G':on=s.farDetail;break;
             }
             box(a.x,a.y,a.w,30,r.confirm==a.key?RGB(114,65,41):on?active:tile);
@@ -1660,7 +1670,8 @@ void Renderer::updateHud(const Scene& scene,const Settings& s,const Stats& stats
     label(16,239,14,mint,std::format("J/K  Studs  {:3.0f}    N/M  Brick {:3.0f}",s.studRadiusLimit(),s.brickRadiusLimit()));
     label(16,260,14,mint,std::format("U/I  Terrain {}%   Home  Reset",s.terrainRange));
     auto stops=s.thresholds();
-    label(16,282,13,muted,std::format("Steps  {:.0f} / {:.0f} / {:.0f} / {:.0f}",stops[0],stops[1],stops[2],stops[3]));
+    if(s.adaptive()) label(16,282,13,muted,"L   Screen LOD   /   adaptive terrain");
+    else label(16,282,13,muted,std::format("Steps  {:.0f} / {:.0f} / {:.0f} / {:.0f}",stops[0],stops[1],stops[2],stops[3]));
     }
     }
     GdiFlush();

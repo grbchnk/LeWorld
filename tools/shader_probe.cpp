@@ -149,24 +149,34 @@ int main(int argc,char** argv) {
             for(int j=0;j<n*n;++j) {
                 int x=int(p.x)+j%n*d,z=int(p.z)+j/n*d;
                 int index=(z+half)/2*side+(x+half)/2;
-                auto gap=w.vaults[index];auto tint=w.tintAt(index%side,index/side);
+                int sample=((z+half+d/2)/2)*side+(x+half+d/2)/2;
+                auto gap=w.vaults[sample];auto tint=w.tintAt(sample%side,sample/side);
                 if(!gap.ceiling || (index*19u+unsigned(l))%11) continue;
                 for(int dir=0;dir<8;++dir) for(int compact=0;compact<2;++compact) {
                     bool below=upper && (dir&4);
                     float h=std::nearbyint(w.construction.surfaceMips[0][index]/64.f);
+                    float floor=gap.floor,ceiling=gap.ceiling;
                     if(d==1) h=std::lerp(float(w.heights[(z+half)*span+x+half]/64),h,p.morph);
+                    else {
+                        float parent=std::nearbyint(w.construction.surfaceMips[1][(z+half)/4*(span/4)+(x+half)/4]/64.f);
+                        auto target=w.vault(((x+half)/4)*2+1,((z+half)/4)*2+1);
+                        float weight=d==4?1.f:p.morph;
+                        h=std::lerp(h,parent,weight);
+                        floor=std::lerp(floor,float(target.floor),weight);
+                        ceiling=std::lerp(ceiling,float(target.ceiling),weight);
+                    }
                     for(int v=0;v<4;++v) {
                         if(refs.size()==capacity) throw std::runtime_error("capacity");
                         auto* dst=gpu.data+input+refs.size()*16;
                         dst[0]=bits(p.x);dst[1]=bits(p.z);dst[2]=bits(p.stride);dst[3]=bits(p.morph);
                         dst[4]=bits(dir&1?3000.f:-3000.f);dst[5]=bits(dir&4?0.f:1000.f);
                         dst[6]=bits(dir&2?3000.f:-3000.f);dst[7]=j*(compact?8:12)+v;dst[8]=compact;
-                        refs.push_back({(!upper?gap.floor:below?gap.ceiling:h)*plate,below?-1.f:1.f,
+                        refs.push_back({(!upper?floor:below?ceiling:h)*plate,below?-1.f:1.f,
                             !upper?tint.floor:below?tint.soffit:0u,!upper?1u:below?2u:0u,x,z,d});
                     }
                 }
             }
-        });
+        },&w.terrainError[key]);
     }
     gpu.run(unsigned(refs.size()));
     int bad=0,dyes=0,walls=0;

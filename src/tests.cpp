@@ -20,6 +20,8 @@ void tests(const World& world,std::ostream& log) {
     contact.bricks[1].visible=false;
     masks=exteriorFaces(contact);
     require(masks[0]==(63^8) && masks[1]==0 && masks[2]==63,"Exposed underside or partial cover");
+    auto intact=exteriorFaces(contact,2);
+    require(intact[0]==(63^2^8) && !intact[1],"Hidden foundation did not occlude");
     auto mesh=makeParts();
     require(mesh.ranges[Box].count==36 &&
         mesh.ranges[Peg].count==(5*segments-2)*3 && mesh.ranges[Cylinder].count==6,"Mesh topology");
@@ -322,6 +324,24 @@ void tests(const World& world,std::ostream& log) {
     scene.update(world,cam,s,16.f/9);
     require(scene.stats.detailed && scene.stats.shells && scene.stats.tilesVisible<tiles*tiles,"Invalid frustum");
     require(!scene.studTiles.empty(),"Missing compute tiles");
+    auto submission=scene.submission;
+    s.menu=s.tint=true;s.hud=s.vsync=s.farDetail=false;
+    scene.update(world,cam,s,16.f/9);
+    require(scene.reused && scene.submission==submission,"UI rebuilt geometry");
+    s.screenLod=false;
+    scene.update(world,cam,s,16.f/9);
+    require(!scene.reused && scene.submission!=submission,"Stale LOD toggle");
+    s=Settings{};
+    for(int h:{240,720,1080,2160,4320})for(float q:lodScales) {
+        float focal=h*.8660254f;
+        unsigned written=0;
+        for(int z=-230;z<=230;++z) for(int x=-230;x<=230;++x) {
+            auto d=std::hypot(x-.3f,z+.4f);
+            auto result=studLOD(d,0,focal,q,maxStud*q);
+            if(result.mesh>0 || d<.72f)++written;
+        }
+        require(written<=studBufferLayout(tiles*tiles,focal,q),"Indirect stud buffer overrun");
+    }
     s.compute=false;
     scene.update(world,cam,s,16.f/9);
     require(!scene.objects[Peg].empty() && !scene.objects[Cylinder].empty(),"No LOD overlap");

@@ -9,6 +9,7 @@ struct Visibility {
     bool sealed=false,active=false;
     void prepare(const World&,const Volume*,const Camera&,float aspect,int density);
     bool hidden(Area) const;
+    Area enclosure() const {return room;}
 private:
     static constexpr int W=24,H=14,N=64,Y=160;
     std::array<float,W*H> depth{};

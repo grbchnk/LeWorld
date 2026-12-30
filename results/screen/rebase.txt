@@ -1,0 +1,1 @@
+Prediction hold, cancelled reversal, diagonal, edit during prefetch, camera, pigment and scene invalidation OK

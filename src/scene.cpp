@@ -279,9 +279,37 @@ PageLOD pageLOD(const Settings& settings,float distance) {
     }
     return {coverage,morph,level};
 }
+PageLOD projectedLOD(const Settings& s,const TerrainError& error,float distance,float focal) {
+    // Radial screen scale avoids changing LOD on a turn in place. The
+    // maximum height residual protects ridges. A bounded pitch term stops
+    // a single tall column from pinning its entire page at full resolution.
+    // Once a 0.16-stud detail is subpixel the full body adds little beyond
+    // its painted 1:1 terrace. Respect the user's cap, protect close
+    // parts and retain the independent volumetric stud pass.
+    float cap=s.brickRadiusLimit();
+    float end=std::min(cap,std::max({96.f,.8f*cap,.16f*focal*lodScales[s.quality]}));
+    float coverage=s.mode==Terrain?0.f:1-smooth(.80f*end,end,distance);
+    // Bound the extra work of very high DPI displays. The user's range
+    // remains a budget even at 4K. Close stylized detail has its own limits.
+    float pixels=std::min(focal,650.f)*lodScales[s.quality]*(s.terrainRange*.01f);
+    float last=std::max(cap,s.volumes()?s.studRadiusLimit()+32.f:0.f);
+    for(int l=0;l<levels-1;++l) {
+        float pitch=float(2<<l);
+        constexpr float finest[]={6.4f,7.2f,6.2f,6.8f};
+        float residual=error.peak[l]*plate;
+        float unit=std::clamp(residual/5.f,pitch/12.f,pitch/finest[l]);
+        float stop=std::max(last+18.f,pixels*unit);
+        if(distance<stop) {
+            float begin=std::max(last,stop*.83f);
+            return {coverage,smooth(begin,stop,distance),l};
+        }
+        last=stop;
+    }
+    return {coverage,0,levels-1};
+}
 // A single occupancy pass for the entire region. The halo holds parts whose
 // owning anchor lies inside this page but whose geometry crosses its border.
-std::vector<uint8_t> exteriorFaces(const Chunk& chunk) {
+std::vector<uint8_t> exteriorFaces(const Chunk& chunk,size_t terrainCount) {
     int lo=INT_MAX,hi=INT_MIN;
     std::vector<uint8_t> masks(chunk.bricks.size());
     for(const auto& b:chunk.bricks) if(b.visible) {
@@ -294,10 +322,14 @@ std::vector<uint8_t> exteriorFaces(const Chunk& chunk) {
     rows.assign((hi-lo+2)*stride,0);
     auto row=[&](int z,int y)->uint64_t& {return rows[(y-lo+1)*stride+z+17];};
     auto bits=[](const Brick& b) {return ((1ull<<b.width())-1)<<(b.x+16);};
-    for(const auto& b:chunk.bricks) if(b.visible) {
-        if(!parts[b.type].solidBox) continue;
+    // In a pristine page an unsubmitted foundation brick is still
+    // solid. Count it as occupancy only for that known terrain prefix.
+    // Generic/edited chunks may use visible=false for absent pieces.
+    for(size_t i=0;i<chunk.bricks.size();++i) {
+        const auto& b=chunk.bricks[i];
+        if((!b.visible && i>=terrainCount) || !parts[b.type].solidBox) continue;
         uint64_t spanBits=bits(b);
-        for(int y=b.bottom();y<b.top;++y)
+        for(int y=std::max(lo-1,b.bottom());y<std::min(hi+1,int(b.top));++y)
             for(int z=b.z;z<b.z+b.length();++z) row(z,y)|=spanBits;
     }
     for(size_t i=0;i<chunk.bricks.size();++i) {
@@ -359,7 +391,7 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
     uint64_t revision=volume?volume->revision():0;
     bool valid=ready && !settings.inspect && frozenRevision==revision;
     replay=settings.freeze && valid;
-    reused=valid && settings==previousSettings && aspect==previousAspect && viewportHeight==previousHeight &&
+    reused=valid && settings.selection()==previousSettings && aspect==previousAspect && viewportHeight==previousHeight &&
            cam.yaw==selected.yaw && cam.pitch==selected.pitch &&
            cam.eye.x==selected.eye.x && cam.eye.y==selected.eye.y && cam.eye.z==selected.eye.z;
     if(replay || reused) {
@@ -369,7 +401,7 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
     }
     static std::atomic<uint64_t> serial=1;
     submission=serial.fetch_add(1,std::memory_order_relaxed);
-    previousSettings=settings;previousAspect=aspect;previousHeight=viewportHeight;
+    previousSettings=settings.selection();previousAspect=aspect;previousHeight=viewportHeight;
     frozenRevision=revision;
     selected=cam;ready=false;
     weights.clear();pageMap.fill(0);
@@ -448,9 +480,30 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
     auto startVis=Clock::now();
     if(hide) visibility.prepare(w,volume,cam,aspect,density);
     stats.sealed=hide && visibility.sealed;
+    // A proven enclosure bounds all possible rays (also behind the
+    // observer). Include owners up to one page away for overhanging trees
+    // and crossing user parts. Unknown/open chambers use the normal path.
+    int firstX=0,lastX=tiles,firstZ=0,lastZ=tiles;
+    if(stats.sealed) {
+        auto box=visibility.enclosure();
+        auto tile=[](float x){return int(floorf((x+half)/tileSize));};
+        firstX=std::max(0,tile(box.low.x)-1);lastX=std::min(tiles,tile(box.high.x)+2);
+        firstZ=std::max(0,tile(box.low.z)-1);lastZ=std::min(tiles,tile(box.high.z)+2);
+        pageMap.fill(1);
+        for(int z=firstZ;z<lastZ;++z)
+            std::fill_n(pageMap.begin()+z*tiles+firstX,lastX-firstX,uint8_t(0));
+        stats.hidden=tiles*tiles-(lastX-firstX)*(lastZ-firstZ);
+    }
     // Index column groups once, including all deep edits and high builds.
     // Order remains front-to-back as in the original page traversal.
     for(int i=0;i<int(blocks.size()) && settings.cull && !settings.legacy;++i) {
+        if(stats.sealed) {
+            int x=i%blockCount*blockSide,z=i/blockCount*blockSide;
+            if(x>=lastX || x+blockSide<=firstX || z>=lastZ || z+blockSide<=firstZ) {
+                ++stats.blocksSkipped;
+                continue;
+            }
+        }
         auto& block=blocks[i];
         auto stamp=volume?volume->blockVersion(i):0;
         if(block.stamp!=stamp) {
@@ -482,14 +535,16 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
         stats.submittedBoxes+=count;stats.bodies[l]+=count;++stats.bands[l];
         if(l==0) stats.detailed+=count;else stats.shells+=count;
     };
-    for(int iz=0;iz<tiles;++iz) for(int ix=0;ix<tiles;++ix) {
+    if(reverseX) {std::swap(firstX,lastX);firstX=tiles-firstX;lastX=tiles-lastX;}
+    if(reverseZ) {std::swap(firstZ,lastZ);firstZ=tiles-firstZ;lastZ=tiles-lastZ;}
+    for(int iz=firstZ;iz<lastZ;++iz) for(int ix=firstX;ix<lastX;++ix) {
         int tx=reverseX?tiles-1-ix:ix,tz=reverseZ?tiles-1-iz:iz;
         float x=float(tx*tileSize-half),z=float(tz*tileSize-half);
         int key=tz*tiles+tx;
         if(settings.cull && !settings.legacy) {
             int state=blocks[blockOf(key)].state;
             if(state<2) {
-                int n=blockSide-ix%blockSide;
+                int n=std::min(lastX-ix,blockSide-ix%blockSide);
                 if(state==1) {
                     stats.hidden+=n;
                     std::fill_n(pageMap.begin()+key-(reverseX?n-1:0),n,uint8_t(1));
@@ -497,6 +552,7 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
                 ix+=n-1;continue;
             }
         }
+        ++stats.visited;
         // The shader reaches the exact sky colour before this conservative
         // bound, even for crowns and player constructions crossing a page.
         float rx=std::max(0.f,fabsf(cam.eye.x-x-tileSize*.5f)-tileSize*.5f-24);
@@ -549,8 +605,14 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
                     if(!geo->boxes.empty()) submitVolume(level,geo,weight);
 
                 };
-                for(auto& b:mesh.shaped)
+                for(auto& b:mesh.shaped) {
+                    if(settings.cull && !settings.legacy) {
+                        Area shape{{float(b.x),b.bottom()*plate,float(b.z)},
+                                   {float(b.x+b.width()),b.top*plate,float(b.z+b.length())}};
+                        if(!frustum.visible(shape) || beyond(shape) || (hide && visibility.hidden(shape))) continue;
+                    }
                     profileInstances(b,1,[&](Instance i){objects[cylinder(parts[b.type].profile)?Barrel:Box].push_back(i);});
+                }
                 if(low==high) send(choice.level,low,1);
                 else {send(choice.level,low,1-choice.fade);send(choice.level+1,high,choice.fade-1);}
                 sent(choice.level);
@@ -572,7 +634,8 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
         float dx=x+tileSize*.5f-cam.eye.x,dz=z+tileSize*.5f-cam.eye.z;
         float dy=cam.eye.y-std::clamp(cam.eye.y,region.extent.low,region.extent.high);
         float distance=sqrtf(dx*dx+dy*dy+dz*dz);
-        const auto [coverage,morph,lod]=pageLOD(settings,distance);
+        auto plan=settings.adaptive()?&w.terrainError[key]:nullptr;
+        const auto [coverage,morph,lod]=plan?projectedLOD(settings,*plan,distance,focal):pageLOD(settings,distance);
         sent(lod);
         bool edge=settings.cull && distance+32.f+margin*2>.97f*settings.localDistance();
         if(settings.cull && !edge && (w.roofMask[key] || !region.owned.empty())) {
@@ -581,7 +644,13 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
                     +p.z*(z+(p.z<0?tileSize+margin:-margin))+p.w<0) {edge=true;break;}
             }
         }
-        terrainPatches(x,z,{coverage,morph,lod},w.roofMask[key],w.roofQuads[key],w.caves[key]!=0,
+        // The owner bounds also contain tall trees. Do not send terrain
+        // or dispatch 1024 stud threads just because a crown is visible.
+        auto ground=w.bounds[key];
+        Area bed{{x,ground.low,z},{x+tileSize,ground.high,z+tileSize}};
+        bool groundVisible=!settings.cull || !density || region.owned.empty() ||
+            ((!edge || (frustum.visible(bed) && !beyond(bed))) && (!hide || !visibility.hidden(bed)));
+        if(groundVisible) terrainPatches(x,z,{coverage,morph,lod},w.roofMask[key],w.roofQuads[key],w.caves[key]!=0,
             [&](int bucket,Patch patch) {
                 if(edge && patch.stride<=-subPatch) {
                     float width=(int(-patch.stride)&quarterPatch)?4.f:8.f;
@@ -590,7 +659,7 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
                 }
                 masked[bucket]|=coverage>0;
                 grids[bucket].push_back(patch);
-            });
+            },plan);
         // Every structure shares its owner's coverage, terrace level, morph
         // and raster target. A manual horizon affects only the distant copy.
         if(density && (!cap || distance<cap)) for(int id:region.owned) {
@@ -601,13 +670,13 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
             if(coverage==1) continue;
             const auto& root=m.parts.bricks.front();
             int groundLimit=shelfLimit(w.roofMask[key],site.x+root.x+half-tx*tileSize,
-                                       site.z+root.z+half-tz*tileSize);
+                                       site.z+root.z+half-tz*tileSize,plan);
             float y=std::lerp(float(site.anchor[std::min(lod,groundLimit)]),
                               float(site.anchor[std::min(lod+1,groundLimit)]),morph)*plate;
-            if(edge) {
+            if(edge || (hide && visibility.active)) {
                 Area tree{{float(site.x+m.x0),y-plate,float(site.z+m.z0)},
                           {float(site.x+m.x1),y+m.height*plate+.2f,float(site.z+m.z1)}};
-                if(!frustum.visible(tree) || beyond(tree)) continue;
+                if((edge && (!frustum.visible(tree) || beyond(tree))) || (hide && visibility.hidden(tree))) continue;
             }
             float horizon=cap?1-smooth(std::max(cap*.89f,cap-80.f),cap,distance):1;
             bool small=settings.farScale<100 && lod>=2;
@@ -639,14 +708,32 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
             };
             // Partition the same ordered MSAA samples as GridPS. Negative
             // coverage complements an interval, including during horizon fade.
+            // The trunk must follow the actual support mip, but the
+            // silhouette budget is independent of the terrain beneath it.
+            int modelLevel=lod;
+            float fade=morph;
+            if(plan && coverage==0) {
+                float extent=std::max(float(std::max(m.x1-m.x0,m.z1-m.z0)),m.height*plate);
+                float size=extent*std::min(focal,650.f)*scale;
+                float last=std::max(settings.brickRadiusLimit(),settings.volumes()?limit+32.f:0.f);
+                modelLevel=0;fade=0;
+                for(float target:{78.f,42.f,21.f,10.f}) {
+                    float stop=std::max(last+18.f,size/target);
+                    if(distance<stop) {
+                        fade=smooth(std::max(last,stop*.88f),stop,distance);
+                        break;
+                    }
+                    last=stop;++modelLevel;
+                }
+            }
             if(coverage>0) submit(0,-coverage);
-            else if(morph>0 && morph<1 && horizon==1) {
-                submit(lod,1-morph);submit(lod+1,morph-1);
-            } else if(morph>0 && morph<1) {
+            else if(fade>0 && fade<1 && horizon==1) {
+                submit(modelLevel,1-fade);submit(modelLevel+1,fade-1);
+            } else if(fade>0 && fade<1) {
                 // Both copies fade by area; use the two ends of the mask.
-                submit(lod,(1-morph)*horizon);
-                submit(lod+1,-(1-morph*horizon));
-            } else submit(lod+(morph==1),horizon);
+                submit(modelLevel,(1-fade)*horizon);
+                submit(modelLevel+1,-(1-fade*horizon));
+            } else submit(modelLevel+(fade==1),horizon);
         }
         const bool needStuds=settings.volumes() && distance<limit+23.f+1.415f*margin;
         if(!needStuds && coverage<=0) continue;
@@ -676,7 +763,7 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
                 w.buildRegion(tx,tz,density,entry.region,false);
                 entry.under.clear();
                 auto& local=entry.region.chunk;
-                auto masks=exteriorFaces(local);
+                auto masks=exteriorFaces(local,entry.region.groundParts);
                 auto& surfaces=entry.surfaces;
                 surfaces.clear();
                 surfaces.reserve(local.bricks.size());
@@ -749,7 +836,7 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
         // Top studs persist through the body transition. Only studs below a
         // projecting lip need the same mask as the brick underneath it.
         if(compute) {
-            studTiles.emplace_back(x,z);
+            if(groundVisible) studTiles.emplace_back(x,z);
             if(under) for(auto& p:*under) emit(p,coverage);
         } else if(built) {
             for(size_t j=0;j<built->groundStuds;++j) {

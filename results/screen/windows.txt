@@ -1,0 +1,13 @@
+MajorSubsystemVersion	5
+MinorSubsystemVersion	2
+Subsystem		00000002	(Windows GUI)
+SizeOfStackReserve	0000000000400000
+	DLL Name: d3d11.dll
+	DLL Name: D3DCOMPILER_47.dll
+	DLL Name: dxgi.dll
+	DLL Name: GDI32.dll
+	DLL Name: KERNEL32.dll
+	DLL Name: msvcrt.dll
+	DLL Name: ole32.dll
+	DLL Name: USER32.dll
+	DLL Name: entasis.dll

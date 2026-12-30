@@ -13,7 +13,7 @@ for f in src/*.cpp; do
         -DENTASIS_USE_SHARED -Ithird_party/entasis/include -Isrc -c "$f" -o "$work/$(basename "$f" .cpp).o"
 done
 cp third_party/entasis/entasis.dll build/mingw/entasis.dll
-"$compiler" -municode -mwindows -static -s "$work"/*.o "$work/lw.res" build/mingw/entasis.dll \
+"$compiler" -municode -mwindows -static -s -Wl,--stack,4194304 "$work"/*.o "$work/lw.res" build/mingw/entasis.dll \
     -ld3d11 -ldxgi -ld3dcompiler -lwindowscodecs -lole32 -luuid -lgdi32 -lpsapi -o "$work/LeWorld.exe"
 cp "$work/LeWorld.exe" build/mingw/LeWorld.exe
 

@@ -25,7 +25,53 @@ auto signature(Volume& volume,BoxI area) {
     return keys;
 }
 }
+// A cap on a one-brick course reproduces the blocked low edge. Walk in
+// local profile coordinates, including reversed and Z-oriented landings.
+void testRamps(const World& world,std::ostream& log) {
+    int runs=0;
+    for(int type=firstSlope;type<partCount;++type) {
+        auto p=parts[type];
+        if(!incline(p.profile) || p.profile==Inverted) continue;
+        for(int turn=0;turn<4;++turn) {
+            Volume v(world,0);
+            auto add=[&](Brick b){requireEdit(v.place(b),"Ramp fixture");};
+            add({-5,-5,20,0,750,false,true,0xff556677});
+            Brick ramp{0,0,uint8_t(type),uint8_t(turn),int16_t(753+p.levels),false,true,0xff445566};
+            // Place an exact one-course foundation under every ramp.
+            for(int j=0;j<ramp.length();++j) for(int i=0;i<ramp.width();++i)
+                add({int16_t(i),int16_t(j),0,0,753,false,true,0xff112233});
+            add(ramp);
+            int dx=(turn==0)-(turn==2),dz=(turn==1)-(turn==3);
+            float x=ramp.width()*.5f,z=ramp.length()*.5f;
+            for(int hz:{30,144}) {
+                Walker actor;
+                Vec eye{x+dx*(p.w*.5f+.91f),300+eyeHeight,z+dz*(p.w*.5f+.91f)};
+                requireEdit(actor.enter(v,eye) && actor.grounded,"Ramp approach");
+                auto u=[&]{return p.w*.5f+(eye.x-x)*dx+(eye.z-z)*dz;};
+                for(int sign:{-1,1}) {
+                    actor.velocity={};
+                    for(int i=0;i<hz;++i) {
+                        actor.advance(v,eye,1.f/hz,dx*7.f*sign,dz*7.f*sign,false);
+                        requireEdit(actor.grounded,"Lost ground on ramp");
+                        if(u()<p.w+actorRadius-.001f && u()>.1f) {
+                            float heel=p.profile==Slope?1.f:0.f;
+                            float drop=p.profile==Ridge?std::max(0.f,fabsf(u()-.5f)-actorRadius):
+                                dropFor(p.profile)*std::clamp((u()-actorRadius-heel)/(p.w-heel),0.f,1.f);
+                            requireEdit(fabsf(actor.feet-(ramp.top*plate-drop))<.002f,"Wrong profile support");
+                        }
+                        if(sign<0?u()<=.6f:u()>p.w+.8f) break;
+                    }
+                    requireEdit(sign<0?u()<=.6f:u()>p.w+.8f,"Blocked at ramp nose");
+                }
+                requireEdit(fabsf(actor.feet-300)<.002f,"Ramp descent");
+                ++runs;
+            }
+        }
+    }
+    log<<"Raised ramp ascent/descent, rotations and 30/144 Hz OK: "<<runs<<" runs\n";
+}
 void testVolume(const World& world,std::ostream& log) {
+    testRamps(world,log);
     Volume a(world),b(world);
     std::vector<Piece> partsHere;
     // Include both legacy shell/core interfaces and negative depth courses.

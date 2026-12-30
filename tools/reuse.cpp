@@ -10,7 +10,7 @@ static void equalWindow(const World& w,const World& ref) {
     auto& a=w.construction;auto& b=ref.construction;
     if(w.origin!=ref.origin || w.seedValue()!=ref.seedValue() || w.terrainPeak!=ref.terrainPeak ||
        w.colors!=ref.colors || w.heights!=ref.heights || w.vaults!=ref.vaults || w.caves!=ref.caves ||
-       w.roofMask!=ref.roofMask || w.roofQuads!=ref.roofQuads || w.tintAtlas()!=ref.tintAtlas() ||
+       w.terrainError!=ref.terrainError || w.roofMask!=ref.roofMask || w.roofQuads!=ref.roofQuads || w.tintAtlas()!=ref.tintAtlas() ||
        w.filledBelow!=ref.filledBelow || !same(w.bounds,ref.bounds) || !same(a.sites,b.sites) ||
        a.covered!=b.covered || a.surfaceMips!=b.surfaceMips || a.pages.size()!=b.pages.size())
         throw std::runtime_error("Refill differs from cold build");

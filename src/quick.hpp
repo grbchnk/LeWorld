@@ -91,6 +91,13 @@ void quickCheck(const World& world,int width,int height,bool compute,std::ostrea
                 throw std::runtime_error("Expected volumetric reduction");
             if(!old && i==2) {
                 if(!st.sealed) throw std::runtime_error("Closed room not detected");
+                if(st.visited>64 || !scene.studTiles.empty()) throw std::runtime_error("Exterior work in sealed room");
+                for(int dir:{3,7}) {
+                    s.grid=dir;
+                    scene.update(world,cam,s,float(width)/height,float(height));
+                    if(st.hidden+st.rejected+st.tilesVisible!=tiles*tiles || !st.sealed)
+                        throw std::runtime_error("Incomplete enclosed scene");
+                }
                 s.freeze=true;
                 auto pages=scene.pageMap;
                 scene.update(world,viewpoint(world,4),s,float(width)/height,float(height));

@@ -1142,12 +1142,13 @@ namespace {
 constexpr float strideHeight=3*plate, contactEps=.0015f;
 struct Gap {
     float floor=minLevel*plate,ceiling=INFINITY;
+    float toeBase=INFINITY;
     bool fits(float feet) const {return ceiling+contactEps>=std::max(floor,feet)+actorHeight;}
 };
 // Cylinder/rectangle overlap. A ramp contributes the highest point within
 // the circular footprint, including the flat one-stud landing at its heel.
 Gap clearance(float x,float z,float maxFloor,std::span<const Piece> grid,
-              std::span<const Obstacle> debris) {
+              std::span<const Obstacle> debris,bool stepping=false) {
     Gap g;
     auto sample=[&](Vec lo,Vec hi,const Brick* b) {
         float dx=x-std::clamp(x,lo.x,hi.x),dz=z-std::clamp(z,lo.z,hi.z);
@@ -1157,6 +1158,7 @@ Gap clearance(float x,float z,float maxFloor,std::span<const Piece> grid,
             float a=x-lo.x-.5f,c=z-lo.z-.5f,r=actorRadius+.49f;
             if(a*a+c*c>=r*r) return;
         }
+        bool toe=false;
         if(b && incline(parts[b->type].profile)) {
             bool alongZ=b->rotated&1;
             float u=alongZ?z-lo.z:x-lo.x,sideDist=alongZ?dx:dz;
@@ -1169,9 +1171,20 @@ Gap clearance(float x,float z,float maxFloor,std::span<const Piece> grid,
                        dropFor(kind)*std::clamp((u-radius-heel)/(len-heel),0.f,1.f);
             if(kind!=Inverted) hi.y-=drop;
             else lo.y+=drop;
+            // A one-course riser may carry a ramp. Its nose is another
+            // 0.2/0.3 studs above the base, plus the rise over this substep.
+            // Admit only the first contact from the low end, never the high
+            // side, an inverted lip, or a full-height rectangular wall.
+            constexpr float travel=.16f;
+            toe=(kind==Slope || kind==Wedge) ? u-radius>=len-travel :
+                 kind==Ridge && fabsf(u-.5f)-radius>=.5f-travel;
         }
-        if(hi.y<=maxFloor+contactEps)g.floor=std::max(g.floor,hi.y);
-        else g.ceiling=std::min(g.ceiling,lo.y);
+        if(hi.y<=maxFloor+contactEps || (toe && stepping && lo.y<=maxFloor+contactEps)) {
+            if(hi.y>g.floor) {
+                g.floor=hi.y;
+                g.toeBase=toe?lo.y:INFINITY;
+            }
+        } else g.ceiling=std::min(g.ceiling,lo.y);
     };
     for(auto& p:grid) {
         auto a=box(p.b);
@@ -1215,8 +1228,9 @@ void Walker::advance(const Volume& v,Vec& eye,float dt,float vx,float vz,bool ju
     int count=std::max(1,int(ceilf(dt*120.f)));
     float h=dt/count;
     for(int i=0;i<count;++i) {
-        auto probe=[&](float x,float z,float lift){return clearance(x,z,feet+lift,nearby,debris);};
+        auto probe=[&](float x,float z,float lift){return clearance(x,z,feet+lift,nearby,debris,lift>0);};
         auto g=probe(eye.x,eye.z,0);
+        float previousToe=g.toeBase;
         if(grounded && feet-g.floor>contactEps)grounded=false;
         if(grounded)grace=.095f;
         if(grace>0 && buffer>0) {
@@ -1249,7 +1263,7 @@ void Walker::advance(const Volume& v,Vec& eye,float dt,float vx,float vz,bool ju
             if(grounded)feet=std::max(feet,g.floor);
         };
         slide(eye.x,velocity.x);slide(eye.z,velocity.z);
-        if(grounded && feet-g.floor<=strideHeight+contactEps)feet=g.floor;
+        if(grounded && std::min(feet,previousToe)-g.floor<=strideHeight+contactEps)feet=g.floor;
         else grounded=false;
         // Only step and ramp displacement is filtered. Jump and fall advance
         // continuously with the body. The camera never crosses a low ceiling.

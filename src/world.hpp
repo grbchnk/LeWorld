@@ -131,6 +131,13 @@ struct Placement {
     int threshold=101;
     std::array<int,5> anchor{}; // actual terrace elevations, in plates
 };
+// Peak deviation of the rounded height mips, in plates. Each of the
+// 16 bits also certifies a whole 8x8 patch for a 4-stud dual layer.
+struct TerrainError {
+    std::array<uint16_t,4> peak{};
+    uint16_t coarseVault=0,sharp=0;
+    bool operator==(const TerrainError&) const=default;
+};
 struct PageIndex {
     std::vector<int> owned, touching;
     Bounds extent{};
@@ -191,6 +198,7 @@ public:
     std::vector<std::shared_ptr<const TintPage>> tintPages;
     VaultTint tintAt(int i,int j) const;
     std::vector<VaultTint> tintAtlas() const;
+    std::vector<TerrainError> terrainError;
     std::vector<uint64_t> roofQuads; // four 4x4 quadrants per 8x8 patch
     std::vector<uint16_t> roofMask; // one bit per 8x8 footprint
     Construction construction;

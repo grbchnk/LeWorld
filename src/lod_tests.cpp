@@ -35,7 +35,72 @@ void bracket(std::ostream& log) {
     log<<"Exact synthetic arch and pigment boundaries OK, "<<passes<<" reductions\n";
 }
 }
+static void testProjected(const World& w,std::ostream& log) {
+    Settings s;
+    constexpr float focal=720*.8660254f;
+    std::array<int,biomeCount> checked{};
+    int merged=0;
+    for(int key=0;key<tiles*tiles;++key) {
+        auto& e=w.terrainError[key];
+        int x0=key%tiles*tileSize,z0=key/tiles*tileSize;
+        auto far=projectedLOD(s,e,780.f,focal);
+        require(!far.coverage && far.level>=2,"Distant terrain retained full resolution");
+        merged+=std::popcount(e.coarseVault);
+        std::array<int,4> peak{};
+        for(int z=z0;z<z0+tileSize;++z) for(int x=x0;x<x0+tileSize;++x) {
+            ++checked[w.at(x/2,z/2).biome];
+            for(int i=1;i<levels;++i)peak[i-1]=std::max(peak[i-1],abs(height(w,x,z,0)-height(w,x,z,i)));
+        }
+        for(int i=0;i<4;++i)require(peak[i]==e.peak[i],"Wrong baked height residual");
+        // Decode the actual vertex index ranges. Include the unsplit lower
+        // grid, mid-morph and all major transitions, even at nondefault LOD.
+        for(int l=0;l<levels;++l) for(float blend:{0.f,.5f,1.f}) {
+            if(l==4 && blend>0) continue;
+            uint8_t base[256]{},roof[256]{};
+            terrainPatches(float(x0),float(z0),{0,blend,l},w.roofMask[key],w.roofQuads[key],w.caves[key],
+                [&](int bucket,Patch p) {
+                    int code=int(fabsf(p.stride)),d=code&31;
+                    int width=(32>>gridIndex[bucket])*d;
+                    require(width==((code&quarterPatch)?4:(code&subPatch)?8:32),"Screen patch width");
+                    int level=std::countr_zero(unsigned(d));
+                    require(!l || level>0,"Full mesh at distance");
+                    for(int z=int(p.z);z<p.z+width;z+=2) for(int x=int(p.x);x<p.x+width;x+=2) {
+                        int id=(z-z0)/2*16+(x-x0)/2;
+                        require(id>=0 && id<256,"Screen patch bounds");
+                        int limit=shelfLimit(w.roofMask[key],x-x0,z-z0,&e);
+                        require(level==std::min(l,limit) && (level<limit || p.morph==0),"Anchor mismatch");
+                        auto gap=w.vault(x/2,z/2);
+                        auto v=w.vault(((x&-d)+d/2)/2,((z&-d)+d/2)/2);
+                        require(bool(v.ceiling)==bool(gap.ceiling),"Lost or invented portal");
+                        if(code&roofPatch) {if(v.ceiling) ++roof[id];continue;}
+                        ++base[id];
+                        if(!v.ceiling)continue;
+                        require(d<=4 && abs(v.floor-gap.floor)<=3 && abs(v.ceiling-gap.ceiling)<=3,
+                            "Unsafe vault reduction");
+                        require(height(w,x,z,level)>v.ceiling && v.ceiling>v.floor,"Reversed vault");
+                        if(level==1 && p.morph>0) {
+                            auto parent=w.vault(x/4*2+1,z/4*2+1);
+                            require(parent.ceiling && parent.ceiling<height(w,x,z,2) &&
+                                std::max(parent.floor,v.floor)<std::min(parent.ceiling,v.ceiling),"Blocked portal morph");
+                        }
+                    }
+                },&e);
+            for(int i=0;i<256;++i) require(base[i]==1 && roof[i]==bool(w.vault(x0/2+i%16,z0/2+i/16).ceiling),
+                                            "Layer coverage mismatch");
+        }
+    }
+    auto detail=[&](const TerrainError& e,float f) {
+        auto p=projectedLOD(s,e,320,f);
+        return p.level+p.morph;
+    };
+    TerrainError ridge{{6,28,40,60}};
+    require(detail(ridge,300)>detail(ridge,focal) && detail({},focal)>detail(ridge,focal),"Screen response");
+    log<<"Screen LOD: "<<merged<<" certified 8x8 vault patches, distant studs by biome";
+    for(auto count:checked)log<<" "<<count;
+    log<<"\n";
+}
 void testLods(const World& w,std::ostream& log) {
+    testProjected(w,log);
     bracket(log);
     int cavities=0,tints=0;
     const auto atlas=w.tintAtlas();

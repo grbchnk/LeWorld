@@ -73,6 +73,12 @@ struct Options {
             else if(arg==L"--stud-range") settings.studRange=number(48,maxStud);
             else if(arg==L"--brick-range") settings.brickRange=number(64,maxBrick);
             else if(arg==L"--terrain-range") settings.terrainRange=number(50,maxTerrain);
+            else if(arg==L"--lod") {
+                std::wstring_view value=next();
+                if(value!=L"screen" && value!=L"distance")
+                    throw std::runtime_error("--lod requires screen or distance");
+                settings.screenLod=value==L"screen";
+            }
             else if(arg==L"--no-far-detail") settings.farDetail=false;
             else if(arg==L"--no-trees") settings.trees=false;
             else if(arg==L"--density") settings.density=number(0,100);
@@ -352,6 +358,7 @@ LRESULT CALLBACK windowProc(HWND hwnd,UINT msg,WPARAM key,LPARAM data) {
                     }
                     break;
                 case VK_F11:c.s.showVisibility=!c.s.showVisibility;c.s.hud=true;break;
+                case 'L':c.s.screenLod=!c.s.screenLod;c.s.freeze=false;break;
                 case 'O':c.s.occlusion=!c.s.occlusion;c.s.freeze=false;break;
                 case 'F':
                     if(!c.s.inspect && !c.s.menu && !c.s.freeze) {
@@ -382,7 +389,7 @@ LRESULT CALLBACK windowProc(HWND hwnd,UINT msg,WPARAM key,LPARAM data) {
                 case 'J':case 'K':c.s.studRange=std::clamp(c.s.studRange+(key=='K'?16:-16),48,maxStud);break;
                 case 'N':case 'M':c.s.brickRange=std::clamp(c.s.brickRange+(key=='M'?16:-16),64,maxBrick);break;
                 case 'U':case 'I':c.s.terrainRange=std::clamp(c.s.terrainRange+(key=='I'?10:-10),50,maxTerrain);break;
-                case VK_HOME:c.s.studRange=Settings{}.studRange;c.s.brickRange=Settings{}.brickRange;
+                case VK_HOME:c.s.screenLod=true;c.s.freeze=false;c.s.studRange=Settings{}.studRange;c.s.brickRange=Settings{}.brickRange;
                     c.s.viewDistance=Settings{}.viewDistance;c.s.terrainRange=100;c.s.treeRange=0;c.s.farScale=100;c.s.quality=1;c.s.studs=Auto;c.s.farDetail=true;break;
                 case VK_F12:c.grab=true;break;
                 case 'R':
@@ -846,6 +853,8 @@ void headless(World& world,Renderer& renderer,Options& o,std::ostream& log) {
     auto begin=Clock::now(),prev=begin;
     for(int i=0;i<count;++i) {
         auto frameStart=Clock::now();
+        // Compare identical wave phases in paired screenshots and flights.
+        renderer.benchmarkSeconds=o.stationary?0.f:i/60.f;
         render((o.stationary || settings.inspect || !o.frames)?start:flight(world,o.path,float(i)/(count-1)));
         cpu.push_back(elapsed(frameStart));
         auto prior=renderer.gpuSamples.size();
@@ -902,6 +911,7 @@ void headless(World& world,Renderer& renderer,Options& o,std::ostream& log) {
     log<<"Trees "<<settings.trees<<" density "<<settings.density<<"% range "<<settings.structureLimit()
        <<" last frame (real/medium/far) "<<scene.stats.treeCounts[0]<<"/"<<scene.stats.treeCounts[1]<<"/"<<scene.stats.treeCounts[2]<<"\n";
     const auto& snapshot=scene.stats;
+    log<<"LOD "<<(settings.adaptive()?"screen":"distance")<<" | pages tested "<<snapshot.visited<<"\n";
     log<<"Pages "<<snapshot.tilesVisible<<" | hidden "<<snapshot.hidden<<" | frustum "<<snapshot.rejected
        <<" | sealed "<<snapshot.sealed<<" | edited "<<snapshot.submittedBoxes<<"/"<<snapshot.sourceBoxes
        <<" | mesh bytes "<<snapshot.editBytes<<" | L0..4";
@@ -1194,6 +1204,10 @@ int run(Options& o,std::ostream& log) {
             SendMessage(hwnd,WM_LBUTTONDOWN,MK_LBUTTON,pos);
             SendMessage(hwnd,WM_LBUTTONUP,0,pos);
         };
+        click(140,626,menu::column);
+        if(controls.s.screenLod) throw std::runtime_error("Distance LOD menu");
+        SendMessage(hwnd,WM_KEYDOWN,'L',0);
+        if(!controls.s.screenLod) throw std::runtime_error("Screen LOD key");
         click(90,244);click(90,435);click(menu::trackEnd+3,284);
         if(!controls.brush.covered || controls.s.metrics || controls.brush.radius!=12)
             throw std::runtime_error("Game checkboxes and radius");

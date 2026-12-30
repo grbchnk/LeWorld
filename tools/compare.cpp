@@ -44,7 +44,9 @@ void scenes(const World& w) {
             for(int j=0;j<int(s.grids.size());++j) {
                 constexpr int indices[]={0,2,1,3,2,3,4,3,4};
                 constexpr int split[]={0,2,3,1,3,4,2,3,4,3,4};
-                int level=s.grids.size()==5?j:s.grids.size()==9?indices[j]:split[j];
+                constexpr int adaptive[]={0,2,3,1,3,4,2,3,4,5,3,4};
+                int level=s.grids.size()==5?j:s.grids.size()==9?indices[j]:
+                          s.grids.size()==12?adaptive[j]:split[j];
                 cellsDrawn+=(1024>>(2*level))*s.grids[j].size();
             }
             for(auto& a:s.objects) instances+=a.size();

@@ -430,6 +430,18 @@ float surface(int2 cell,int level,float morph) {
     float parent=round(heights.Load(int3(address(cell>>1,level+1),level+1))*(65535./64.));
     return lerp(child,parent,morph)*.4;
 }
+// Level 1 morph is nonzero only for CPU-certified uniform footprints.
+// The same parent is used by the adjacent wall and by both vertical layers.
+float2 vaultGap(int2 spot,uint level,float morph) {
+    int2 cell=spot>>1;
+    float2 gap=float2(vaultMap.Load(int3(address(cell,1),0)));
+    [branch] if(level==1 && morph>0 && gap.y>0) {
+        int2 parent=(cell & ~1)+1;
+        float2 target=float2(vaultMap.Load(int3(address(parent,1),0)));
+        if(target.y>0) gap=lerp(gap,target,morph);
+    }
+    return gap*.4;
+}
 // Tiles containing a vault use two disjoint prisms instead of a solid
 // height field. Empty upper prisms collapse. Retain the underside seen from
 // below, even when the neighbouring page is on another grid LOD.
@@ -445,9 +457,8 @@ GridOut vaultVertex(uint id,float4 patch,float morph,bool compact) {
     float2 origin=patch.xy+float2(cell)*stride;
     int2 at=int2(origin+options.y*.5)>>level;
     int2 sampleAt=(at<<level)+int(stride/2);
-    // The CPU never coarsens an occupied 2x2 footprint into its neighbours.
     // Test occupancy before loading a terrace or evaluating any wall.
-    float2 gap=float2(vaultMap.Load(int3(address(sampleAt>>1,1),0)))*.4;
+    float2 gap=vaultGap(sampleAt,level,morph);
     bool hollow=gap.y>0;
     [branch] if(upper && !hollow) {
         GridOut empty=(GridOut)0;
@@ -496,7 +507,7 @@ GridOut vaultVertex(uint id,float4 patch,float morph,bool compact) {
         if(code&128u) adj+=(int2(patch.xy+options.y*.5)&7)>>level;
         bool border=any(adj<0) || any(adj>=int(parentCount));
         int2 spot=sampleAt+axis*int(stride);
-        float2 sideGap=float2(vaultMap.Load(int3(address(spot>>1,1),0)))*.4;
+        float2 sideGap=vaultGap(spot,level,morph);
         float sideTop=surface(at+axis,level,morph);
         float floorY=(sideGap.y>0 && sideTop>=sideGap.y)?sideGap.x:sideTop;
         if(!upper && y==bottom) {
@@ -615,7 +626,7 @@ float masonry(float2 p,float2 dp) {
     float2 edge=saturate(1-e/w)*saturate(float2(.016,.052)/w);
     return 1-.22*max(edge.x,edge.y)*saturate(2-4*max(w.x,w.y));
 }
-float4 OpaqueGridPS(GridOut i):SV_TARGET {
+float4 gridColor(GridOut i,bool seams) {
 #if PROBE == 3
     return float4(1,1,1,1);
 #endif
@@ -663,13 +674,17 @@ float4 OpaqueGridPS(GridOut i):SV_TARGET {
         }
         if(n.y<-.9)ao=.94;
     }
-    [branch] if(lod.w>=2 && i.normal.y>=0)ao*=masonry(joint,gradient);
+    [branch] if(seams && lod.w>=2 && i.normal.y>=0)ao*=masonry(joint,gradient);
     float3 c=plastic(color.rgb,n,v,ao*color.a,1);
     c*=canopyLight(i.world,dist);
     if(options.x) return float4(lerp(c,lodColor(i.level.x),.78),1);
     return float4(air(c,dist,-v),1);
 }
 
+// Compile out both the joint pattern and its derivatives on distant
+// batches. The lighting, wall dyes and canopy shading remain identical.
+float4 PlainGridPS(GridOut i):SV_TARGET {return gridColor(i,false);}
+float4 OpaqueGridPS(GridOut i):SV_TARGET {return gridColor(i,true);}
 float4 GridPS(GridOut i,out uint mask:SV_Coverage):SV_TARGET {
     mask=~coverMask(i.level.y,i.pos.xy);
     return OpaqueGridPS(i);
