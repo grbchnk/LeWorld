@@ -4,6 +4,8 @@
 #include <chrono>
 #include <bit>
 #include <atomic>
+#include <thread>
+#include <semaphore>
 
 namespace lw {
 
@@ -279,6 +281,10 @@ PageLOD pageLOD(const Settings& settings,float distance) {
     }
     return {coverage,morph,level};
 }
+static float bodyRange(const Settings& s,float focal) {
+    float cap=s.brickRadiusLimit();
+    return std::min(cap,std::max({96.f,.8f*cap,.16f*focal*lodScales[s.quality]}));
+}
 PageLOD projectedLOD(const Settings& s,const TerrainError& error,float distance,float focal) {
     // Radial screen scale avoids changing LOD on a turn in place. The
     // maximum height residual protects ridges. A bounded pitch term stops
@@ -287,7 +293,7 @@ PageLOD projectedLOD(const Settings& s,const TerrainError& error,float distance,
     // its painted 1:1 terrace. Respect the user's cap, protect close
     // parts and retain the independent volumetric stud pass.
     float cap=s.brickRadiusLimit();
-    float end=std::min(cap,std::max({96.f,.8f*cap,.16f*focal*lodScales[s.quality]}));
+    float end=bodyRange(s,focal);
     float coverage=s.mode==Terrain?0.f:1-smooth(.80f*end,end,distance);
     // Bound the extra work of very high DPI displays. The user's range
     // remains a budget even at 4K. Close stylized detail has its own limits.
@@ -370,6 +376,98 @@ constexpr auto faceTable=[] {
     return out;
 }();
 }
+// One outstanding page per moving scene. Only the producer accesses the
+// scene and the live world. The worker owns an 18x18-cell copy while packing.
+// Wake has one extra slot so shutdown is safe even if a job is still pending.
+struct Scene::Loader {
+    World::GroundPage source;
+    Chunk ground;
+    int key=-1;
+    Origin origin;
+    std::counting_semaphore<2> wake{0};
+    std::binary_semaphore done{0};
+    std::jthread worker{[this](std::stop_token stop) {
+        for(;;) {
+            wake.acquire();
+            if(stop.stop_requested()) return;
+            try {ground=source.build();}
+            catch(const std::bad_alloc&) {ground={};} // Retry on demand.
+            done.release();
+        }
+    }};
+    ~Loader() {worker.request_stop();wake.release();} // joins before members die
+};
+Scene::Scene()=default;
+Scene::~Scene()=default;
+
+void Scene::receive(const World& w) {
+    if(loader && loader->key>=0) {
+        // Never block a frame on speculation. A miss always builds normally.
+        if(!loader->done.try_acquire()) return;
+        int key=loader->key;
+        loader->key=-1;
+        if(!loader->ground.bricks.empty() && w.seedValue()==loader->source.seed &&
+           w.origin==loader->origin && !(volume && volume->exact(key))) {
+            auto [it,newPage]=cache.try_emplace(key);
+            if(newPage) {
+                it->second.region.chunk=std::move(loader->ground);
+                it->second.frame=frame;
+            }
+        }
+        loader->ground={};
+    }
+}
+void Scene::predict(const World& w,const Camera& cam,const Camera& last,
+                    const Settings& settings,float aspect,float focal) {
+    // Start early enough to overlap visibility and draw-list construction.
+    // Ignore pages that have already reached the current view.
+    if(loaderDisabled || (loader && loader->key>=0) || stats.sealed ||
+       settings.mode==Terrain || settings.legacy) return;
+    Vec v{cam.eye.x-last.eye.x,cam.eye.y-last.eye.y,cam.eye.z-last.eye.z};
+    float yaw=cam.yaw-last.yaw,pitch=cam.pitch-last.pitch;
+    float speed2=v.x*v.x+v.y*v.y+v.z*v.z;
+    if((speed2<.000001f && yaw==0 && pitch==0) || speed2>tileSize*tileSize ||
+       fabsf(yaw)>.35f || fabsf(pitch)>.35f) return;
+    // Look ahead at most ten updates or one page. Include camera rotation
+    // because some arrivals enter via a side plane, not the distance ring.
+    float ahead=std::min(10.f,tileSize/sqrtf(std::max(.0001f,speed2)));
+    Camera next{{cam.eye.x+ahead*v.x,cam.eye.y+ahead*v.y,cam.eye.z+ahead*v.z},
+        cam.yaw+std::clamp(ahead*yaw,-.2f,.2f),cam.pitch+std::clamp(ahead*pitch,-.2f,.2f)};
+    Frustum view(next.matrix(aspect)),now(matrix);
+    float reach=settings.adaptive()?bodyRange(settings,focal):settings.brickRadiusLimit();
+    reach=std::min(reach,float(settings.localDistance()));
+    auto index=[](float x){return std::clamp(int(floorf((x+half)/tileSize)),0,tiles-1);};
+    int target=-1;
+    float best=INFINITY;
+    for(int j=index(next.eye.z-reach);j<=index(next.eye.z+reach);++j)
+        for(int i=index(next.eye.x-reach);i<=index(next.eye.x+reach);++i) {
+            int k=j*tiles+i;
+            auto& p=w.construction.pages[k];
+            float x=float(i*tileSize-half),z=float(j*tileSize-half);
+            float dx=x+tileSize*.5f-next.eye.x,dz=z+tileSize*.5f-next.eye.z;
+            float dy=next.eye.y-std::clamp(next.eye.y,p.extent.low,p.extent.high);
+            float r=dx*dx+dy*dy+dz*dz;
+            if(r>=reach*reach || r>=best || cache.contains(k) || (volume && volume->exact(k))) continue;
+            if(settings.cull && !view.visible(x,z,p.extent,float(p.margin))) continue;
+            dx+=ahead*v.x;dz+=ahead*v.z;
+            dy=cam.eye.y-std::clamp(cam.eye.y,p.extent.low,p.extent.high);
+            if(dx*dx+dy*dy+dz*dz<reach*reach &&
+               (!settings.cull || now.visible(x,z,p.extent,float(p.margin)))) continue;
+            best=r;target=k;
+        }
+    if(target<0) return;
+    if(!loader) {
+        try {loader=std::make_unique<Loader>();}
+        catch(const std::system_error&) {loaderDisabled=true;return;}
+        catch(const std::bad_alloc&) {loaderDisabled=true;return;}
+    }
+    loader->source=w.groundPage(target%tiles,target/tiles);
+    loader->origin=w.origin;
+    loader->key=target;
+    loader->wake.release();
+    ++stats.prefetched;
+}
+
 void Scene::update(const World& w,const Camera& cam,const Settings& settings,float aspect,float viewportHeight) {
     observer=cam;
     matrix=cam.matrix(aspect);
@@ -396,13 +494,14 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
            cam.eye.x==selected.eye.x && cam.eye.y==selected.eye.y && cam.eye.z==selected.eye.z;
     if(replay || reused) {
         stats=snapshot;
-        stats.built=0;stats.visibilityMs=stats.studMs=stats.buildMs=0;
+        stats.built=stats.prefetched=stats.prepared=stats.restored=0;stats.visibilityMs=stats.studMs=stats.buildMs=0;
         return;
     }
     static std::atomic<uint64_t> serial=1;
     submission=serial.fetch_add(1,std::memory_order_relaxed);
     previousSettings=settings.selection();previousAspect=aspect;previousHeight=viewportHeight;
     frozenRevision=revision;
+    Camera previous=ready?selected:cam;
     selected=cam;ready=false;
     weights.clear();pageMap.fill(0);
     ++frame;
@@ -480,6 +579,8 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
     auto startVis=Clock::now();
     if(hide) visibility.prepare(w,volume,cam,aspect,density);
     stats.sealed=hide && visibility.sealed;
+    receive(w);
+    predict(w,cam,previous,settings,aspect,focal);
     // A proven enclosure bounds all possible rays (also behind the
     // observer). Include owners up to one page away for overhanging trees
     // and crossing user parts. Unknown/open chambers use the normal path.
@@ -754,13 +855,17 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
         if(coverage>0) {
             auto [it,inserted]=cache.try_emplace(key);
             auto& entry=it->second;
-            bool changed=entry.density!=density && std::any_of(region.touching.begin(),region.touching.end(),[&](int id){
+            bool prepared=!inserted && entry.density<0;
+            bool changed=entry.density>=0 && entry.density!=density && std::any_of(region.touching.begin(),region.touching.end(),[&](int id){
                 int required=w.construction.sites[id].threshold;
                 return (required<=density)!=(required<=entry.density);
             });
-            if(inserted || changed) {
+            if(inserted || changed || prepared) {
                 auto t=Clock::now();
-                w.buildRegion(tx,tz,density,entry.region,false);
+                if(prepared) {
+                    w.finishRegion(tx,tz,density,entry.region,false);
+                    ++stats.prepared;
+                } else w.buildRegion(tx,tz,density,entry.region,false);
                 entry.under.clear();
                 auto& local=entry.region.chunk;
                 auto masks=exteriorFaces(local,entry.region.groundParts);
@@ -779,7 +884,8 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
                 }
                 stats.buildMs+=ms(t);
                 ++stats.built;
-            }
+            } else if(entry.outside) ++stats.restored;
+            entry.outside=false;
             entry.density=density;
             under=&entry.under;
             built=&entry.region;
@@ -875,11 +981,35 @@ void Scene::update(const World& w,const Camera& cam,const Settings& settings,flo
     // A turn in place must not invalidate nearby brick meshes. Retain
     // visited tiles in a disc, including a one-tile movement margin.
     const float keep=settings.brickRadiusLimit()+tileSize;
+    // A cut or fast reversal can leave the entire previous view outside
+    // the disc. Keep a small, byte-bounded LRU of completed pages there.
+    // These are pristine only. Exact edits take precedence above.
+    cold.clear();
+    size_t bytes=0;
     for(auto it=cache.begin();it!=cache.end();) {
+        auto& e=it->second;
         float dx=(it->first%tiles+.5f)*tileSize-half-cam.eye.x;
         float dz=(it->first/tiles+.5f)*tileSize-half-cam.eye.z;
-        if(it->second.frame!=frame && dx*dx+dz*dz>keep*keep) it=cache.erase(it);
-        else ++it;
+        if(e.density<0) {
+            if(frame-e.frame>16) {it=cache.erase(it);continue;}
+        } else if(e.frame!=frame && dx*dx+dz*dz>keep*keep) {
+            e.outside=true;
+            bytes+=e.bytes();
+            cold.emplace_back(e.frame,it->first);
+        }
+        ++it;
+    }
+    constexpr size_t budget=8u*1024*1024;
+    if(bytes>budget || cold.size()>48 || cache.size()>240) {
+        std::sort(cold.begin(),cold.end());
+        size_t remaining=cold.size();
+        for(auto [unused,k]:cold) {
+            if(bytes<=budget && remaining<=48 && cache.size()<=240) break;
+            auto it=cache.find(k);
+            bytes-=it->second.bytes();
+            cache.erase(it);
+            --remaining;
+        }
     }
     stats.cached=int(cache.size());
     ready=true;snapshot=stats;

@@ -204,6 +204,19 @@ public:
     Construction construction;
     void indexConstruction();
     void buildRegion(int tx,int tz,int density,Region&,bool contacts=true) const;
+    // A snapshot owns only the samples needed to pack one pristine page.
+    // It can outlive a window refill, a load, or the whole world.
+    struct GroundPage {
+        static constexpr int width=cells+2;
+        uint32_t seed;
+        Origin corner;
+        Cell field[width][width];
+        Vault gaps[width][width];
+        Chunk build() const;
+    };
+    GroundPage groundPage(int tx,int tz) const;
+    // Attach current vegetation to already packed ground on the scene thread.
+    void finishRegion(int tx,int tz,int density,Region&,bool contacts) const;
 
     std::vector<uint32_t> colors;
     std::vector<uint16_t> heights;

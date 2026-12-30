@@ -74,10 +74,14 @@ void World::indexConstruction() {
 }
 
 void World::buildRegion(int tx,int tz,int density,Region& out,bool contacts) const {
+    build(tx,tz,out.chunk);
+    finishRegion(tx,tz,density,out,contacts);
+}
+
+void World::finishRegion(int tx,int tz,int density,Region& out,bool contacts) const {
     const int key=tz*tiles+tx,ox=tx*N-half,oz=tz*N-half;
     auto& page=construction.pages[key];
     auto& chunk=out.chunk;
-    build(tx,tz,chunk);
     out.ids.clear();out.boundary.clear();
     out.groundParts=chunk.bricks.size();
     if(contacts) out.ids.reserve(out.groundParts);

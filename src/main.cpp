@@ -849,7 +849,7 @@ void headless(World& world,Renderer& renderer,Options& o,std::ostream& log) {
     rows.reserve(count);times.reserve(count);cpu.reserve(count);
     renderer.gpuSamples.reserve(count);
     double tris=0,draws=0,detail=0,proxy=0;
-    int generated=0;
+    int generated=0,requested=0,prepared=0,restored=0;
     auto begin=Clock::now(),prev=begin;
     for(int i=0;i<count;++i) {
         auto frameStart=Clock::now();
@@ -873,6 +873,7 @@ void headless(World& world,Renderer& renderer,Options& o,std::ostream& log) {
         }
         studMs+=st.studMs;buildMs+=st.buildMs;
         if(i%60==59) sampleMemory();
+        requested+=st.prefetched;prepared+=st.prepared;restored+=st.restored;
         generated+=st.built;tris+=st.triangles;draws+=st.draws;
         detail+=st.detailed;proxy+=st.shells;
         if(i%20==19) {
@@ -896,6 +897,8 @@ void headless(World& world,Renderer& renderer,Options& o,std::ostream& log) {
             *std::max_element(renderer.gpuSamples.begin(),renderer.gpuSamples.end()));
     log<<std::format("Mean draws {:.1f}  triangles {:.0f}  detailed {:.0f}  proxy {:.0f}  new chunks {}\n",
         draws/count,tris/count,detail/count,proxy/count,generated);
+    log<<std::format("Ground jobs {}  ready on arrival {}  synchronous {}  restored from cache {}\n",
+        requested,prepared,generated-prepared,restored);
     log<<std::format("View {}  stud-mode {}  ranges {} {} {}%  CPU stud list {:.3f} ms  CPU chunks {:.3f} ms\n",
         o.view,studName[settings.studs],settings.studRange,settings.brickRange,settings.terrainRange,
         studMs/count,buildMs/count);

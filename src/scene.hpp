@@ -136,7 +136,7 @@ template<class F> void terrainPatches(float x,float z,PageLOD p,uint16_t mask,ui
 enum Pass { CullStuds, PolygonStuds, Bodies, RayStuds, Terrain0, Composite=Terrain0+levels, Sky, Resolve, Other, passCount };
 inline constexpr const char* passName[]={"cull","mesh","bodies","cylinders","grid1","grid2","grid4","grid8","grid16","upscale","sky","resolve","hud"};
 struct Stats {
-    int visited=0;
+    int visited=0,prefetched=0,prepared=0,restored=0;
     int hidden=0,rejected=0,sourceBoxes=0,submittedBoxes=0,blocksSkipped=0;
     bool sealed=false;
     std::array<int,levels> bands{},bodies{};
@@ -157,6 +157,8 @@ struct MovingInstance {
 };
 static_assert(sizeof(MovingInstance)==48);
 struct Scene {
+    Scene();
+    ~Scene();
     std::array<std::vector<MovingInstance>,batchCount> moving;
     uint64_t motionRevision=0;
     Matrix matrix;
@@ -194,8 +196,20 @@ private:
         std::vector<Stud> under;
         std::vector<Surface> surfaces;
         uint64_t frame=0;
+        bool outside=false;
+        size_t bytes() const {
+            auto& c=region.chunk;
+            return c.bricks.capacity()*sizeof(Brick)+(c.studs.capacity()+under.capacity())*sizeof(Stud)
+                +surfaces.capacity()*sizeof(Surface);
+        }
     };
+    struct Loader;
+    std::unique_ptr<Loader> loader;
+    bool loaderDisabled=false;
+    void receive(const World&);
+    void predict(const World&,const Camera&,const Camera&,const Settings&,float aspect,float focal);
     std::unordered_map<int,Entry> cache;
+    std::vector<std::pair<uint64_t,int>> cold;
     uint64_t frame=0;
     uint32_t cachedSeed=0;
     Origin cachedOrigin{};

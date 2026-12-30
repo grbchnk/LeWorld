@@ -254,7 +254,9 @@ void World::build(int tx,int tz,Chunk& chunk) const {
     pack<false>(tx,tz,chunk,nullptr);
 }
 template<bool preview>
-void World::pack(int tx,int tz,Chunk& chunk,World* output) const {
+static void packTerrain(int tx,int tz,Chunk& chunk,World* output,Origin origin,uint32_t seed,
+                        auto at,auto expandedVault) {
+    using TintPage=World::TintPage;
     // All tests below use integer elevations in plates. The coarse height map
     // guides the packer but does not impose a two-stud footprint on any course.
     constexpr int n=tileSize, stride=n+2;
@@ -613,5 +615,33 @@ void World::pack(int tx,int tz,Chunk& chunk,World* output) const {
         output->bounds[k]={lowest*plate-.4f,peak*plate+.2f+.4f};
         output->filledBelow[k]=output->bounds[k].low;
     }
+}
+
+template<bool preview>
+void World::pack(int tx,int tz,Chunk& chunk,World* output) const {
+    packTerrain<preview>(tx,tz,chunk,output,origin,seed,
+        [this](int x,int z)->const Cell& {return at(x,z);},
+        [this](int x,int z){return expandedVault(x,z);});
+}
+
+World::GroundPage World::groundPage(int tx,int tz) const {
+    GroundPage p;
+    p.seed=seed;
+    p.corner={origin.x+tx*tileSize,origin.z+tz*tileSize};
+    // At -1 and 32 the bilinear neighbour points back inside the page.
+    static_assert(step==2);
+    for(int z=-1;z<=cells;++z) for(int x=-1;x<=cells;++x) {
+        p.field[z+1][x+1]=at(tx*cells+x,tz*cells+z);
+        p.gaps[z+1][x+1]=expandedVault(tx*cells+x,tz*cells+z);
+    }
+    return p;
+}
+
+Chunk World::GroundPage::build() const {
+    Chunk chunk;
+    packTerrain<false>(0,0,chunk,nullptr,corner,seed,
+        [this](int x,int z)->const Cell& {return field[z+1][x+1];},
+        [this](int x,int z){return gaps[z+1][x+1];});
+    return chunk;
 }
 }
